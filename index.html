@@ -607,7 +607,7 @@
 
     // O Supabase/PostgREST limita a 1000 linhas por requisição por padrão.
     // indicacoes tem 3076 linhas, então sem paginação as últimas categorias
-    // cadastradas (Nicho, Grife, Mulheres/Homens escolhem) ficavam sem nenhum
+    // cadastradas (Nicho, Designer, Mulheres/Homens escolhem) ficavam sem nenhum
     // concorrente carregado. fetchAllRows busca em páginas de 1000 até acabar.
     async function fetchAllRows(table, columns, email) {
       const PAGE_SIZE = 1000;
@@ -800,7 +800,7 @@
         "Masculino",
         "Feminino",
         "Nicho",
-        "Grife",
+        "Designer",
         "Masculino por elas",
         "Feminino por eles",
       ],

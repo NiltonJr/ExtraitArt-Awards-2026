@@ -9,7 +9,7 @@ vencedor por categoria), inspirado nos Awards do Fragrantica. Site estático
   fica travado depois de definido (nenhuma policy de update/delete na tabela
   `pessoas`, então não dá pra mudar via API).
 - O painel principal mostra um card por categoria (ex.: Melhor Perfume
-  Masculino, Feminino, Nicho, de Grife, e as duas categorias cruzadas —
+  Masculino, Feminino, Nicho, Designer, e as duas categorias cruzadas —
   "Mulheres escolhem" / "Homens escolhem"). Cada card mostra quantos
   concorrentes tem e quantos votos já foram registrados.
 - Ao clicar num card, abre a lista de concorrentes daquela categoria
