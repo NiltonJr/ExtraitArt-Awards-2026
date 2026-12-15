@@ -18,9 +18,9 @@ vencedor por categoria), inspirado nos Awards do Fragrantica. Site estático
   trocar depois (substitui o voto anterior).
 - Categorias com sexo_restrito ("Mulheres escolhem..." / "Homens
   escolhem...") só aceitam voto de quem tem o sexo correspondente; quem não
-  pode votar ainda assim vê o resultado. **Essa restrição hoje só é aplicada
-  no front-end** — ver observação em `schema.sql` sobre travar isso também
-  via RLS no banco (pendente de aprovação por mexer em dados reais).
+  pode votar ainda assim vê o resultado. Essa restrição é aplicada tanto no
+  front-end quanto via RLS no banco (policy em `votos`), então não dá pra
+  burlar chamando a API direto.
 
 ## Stack
 - Front-end: HTML/CSS/JS puro (`index.html`), sem build — funciona direto no

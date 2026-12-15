@@ -82,27 +82,27 @@ create policy "pessoas_insert_all" on pessoas for insert with check (
   sexo in ('M','F') and length(trim(email)) > 0
 );
 
+-- A restrição de sexo_restrito (ex.: só mulheres podem votar em "Mulheres
+-- escolhem: Melhor Perfume Masculino") é aplicada aqui no banco também, não
+-- só no front-end: um INSERT/UPDATE em votos só passa se a categoria não for
+-- restrita, ou se o sexo cadastrado em `pessoas` pra aquele e-mail bater com
+-- `categorias.sexo_restrito`.
 create policy "votos_insert_all" on votos for insert with check (
   length(trim(email)) > 0
+  and exists (
+    select 1 from categorias c
+    left join pessoas pe on pe.email = votos.email
+    where c.id = votos.categoria_id
+      and (c.sexo_restrito is null or c.sexo_restrito = pe.sexo)
+  )
 );
-create policy "votos_update_all" on votos for update using (true) with check (true);
 
--- Observação importante (pendente): a restrição de sexo_restrito (ex.: só
--- mulheres podem votar em "Mulheres escolhem: Melhor Perfume Masculino")
--- hoje só é aplicada no front-end (index.html). O banco ainda aceita, via
--- policy, um INSERT/UPDATE em votos de qualquer pessoa em qualquer categoria.
--- Pra travar isso no banco também, seria necessário trocar a policy
--- votos_insert_all/votos_update_all por algo como:
---
---   with check (
---     length(trim(email)) > 0
---     and exists (
---       select 1 from categorias c
---       left join pessoas pe on pe.email = votos.email
---       where c.id = votos.categoria_id
---         and (c.sexo_restrito is null or c.sexo_restrito = pe.sexo)
---     )
---   )
---
--- Isso não foi aplicado ainda porque mexe em RLS de uma tabela com dados
--- reais e precisa de aprovação explícita antes de rodar em produção.
+create policy "votos_update_all" on votos for update using (true) with check (
+  length(trim(email)) > 0
+  and exists (
+    select 1 from categorias c
+    left join pessoas pe on pe.email = votos.email
+    where c.id = votos.categoria_id
+      and (c.sexo_restrito is null or c.sexo_restrito = pe.sexo)
+  )
+);
