@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prêmios da Turma — Votação de Perfumes</title>
+<title>Prêmios da Turma 2026 — Votação de Perfumes</title>
 <style>
   :root{
     --bg:#140e1a; --panel:#1f1726; --panel2:#2a1f34; --gold:#d9b25c; --gold-soft:#f0d99a;
-    --text:#f2ece0; --muted:#b9aec2; --accent:#8a4fff; --danger:#e0637a; --radius:16px;
+    --text:#f2ece0; --muted:#b9aec2; --accent:#8a4fff; --danger:#e0637a; --ok:#6fcf97; --radius:16px;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:'Georgia',serif;background:
@@ -41,48 +41,57 @@
 
   main{max-width:1000px;margin:0 auto;padding:0 16px}
 
-  #toolbar{display:flex;justify-content:center;margin-bottom:28px}
-  #addBtn{font-family:system-ui,sans-serif;background:linear-gradient(135deg,var(--gold-soft),var(--gold));
-    color:#2a1a0a;border:none;padding:12px 22px;border-radius:999px;font-weight:700;
-    cursor:pointer;box-shadow:0 4px 14px rgba(217,178,92,.3);font-size:.95rem}
+  /* ===== Painel de categorias ===== */
+  #painelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+  .catCard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2c46;
+    border-radius:var(--radius);padding:22px 20px;display:flex;flex-direction:column;gap:10px;
+    cursor:pointer;position:relative;overflow:hidden;transition:transform .15s, border-color .15s;
+    text-align:left}
+  .catCard:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .catCard::before{content:"";position:absolute;top:-40%;right:-30%;width:160px;height:160px;
+    background:radial-gradient(circle,rgba(217,178,92,.16),transparent 70%);pointer-events:none}
+  .catIcon{font-size:2rem;line-height:1}
+  .catNome{font-size:1.15rem;margin:0;line-height:1.3}
+  .catMeta{font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);
+    display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .badge{font-family:system-ui,sans-serif;font-size:.68rem;padding:3px 9px;border-radius:999px;
+    border:1px solid rgba(217,178,92,.4);color:var(--gold-soft);background:rgba(0,0,0,.25)}
+  .badge.restrito{border-color:rgba(224,99,122,.5);color:#ffb3c0}
+  .catMyVote{font-family:system-ui,sans-serif;font-size:.78rem;color:var(--ok);margin-top:2px}
 
-  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid #3a2c46;
-    border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;
-    position:relative;overflow:hidden}
-  .card::before{content:"";position:absolute;top:-30%;right:-30%;width:120px;height:120px;
-    background:radial-gradient(circle,rgba(217,178,92,.18),transparent 70%);pointer-events:none}
-  .rank{position:absolute;top:10px;left:10px;font-family:system-ui,sans-serif;font-size:.7rem;
-    background:rgba(0,0,0,.35);color:var(--gold-soft);padding:3px 9px;border-radius:999px;
-    border:1px solid rgba(217,178,92,.4)}
-  .thumb{width:100%;aspect-ratio:3/4;border-radius:10px;object-fit:cover;background:#2a1f34}
-  .thumb-fallback{width:100%;aspect-ratio:3/4;border-radius:10px;background:#2a1f34;
-    display:flex;align-items:center;justify-content:center;font-size:2.2rem;color:#5a4a68}
-  .name{font-size:1.05rem;margin:0;line-height:1.25}
-  .brand{color:var(--gold-soft);font-family:system-ui,sans-serif;font-size:.8rem;margin:-6px 0 0}
-  .stats{display:flex;align-items:center;justify-content:space-between;font-family:system-ui,sans-serif;
-    font-size:.8rem;color:var(--muted)}
-  .avg{color:var(--gold-soft);font-weight:700;font-size:1rem}
-  .voteRow{display:flex;align-items:center;gap:8px;margin-top:auto;font-family:system-ui,sans-serif}
-  .voteRow input[type=range]{flex:1;accent-color:var(--gold)}
-  .voteVal{width:28px;text-align:center;font-weight:700;color:var(--gold-soft)}
-  .myVote{font-family:system-ui,sans-serif;font-size:.72rem;color:var(--muted)}
+  /* ===== View de categoria (votação) ===== */
+  #categoriaView.hidden{display:none}
+  #backBtn{font-family:system-ui,sans-serif;background:none;border:1px solid #4a3a58;color:var(--text);
+    padding:8px 14px;border-radius:10px;cursor:pointer;font-size:.85rem;margin-bottom:16px}
+  #backBtn:hover{border-color:var(--gold)}
+  #catHeader{margin-bottom:14px}
+  #catHeader h2{margin:0 0 4px;font-size:1.4rem;color:var(--gold-soft)}
+  #catRestritoMsg{font-family:system-ui,sans-serif;font-size:.85rem;color:#ffb3c0;
+    background:rgba(224,99,122,.1);border:1px solid rgba(224,99,122,.3);border-radius:10px;
+    padding:10px 14px;margin-bottom:14px}
+  #catTotalVotos{font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);margin-bottom:14px}
+  #searchBox{width:100%;padding:11px 14px;border-radius:10px;border:1px solid #4a3a58;
+    background:#140e1a;color:var(--text);font-size:.9rem;font-family:system-ui,sans-serif;margin-bottom:16px}
+
+  #nomineeList{display:flex;flex-direction:column;gap:10px}
+  .nomCard{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid #3a2c46;
+    border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .15s, background .15s}
+  .nomCard:hover{border-color:var(--gold)}
+  .nomCard.selected{border-color:var(--ok);background:rgba(111,207,151,.08)}
+  .nomThumb{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#2a1f34;flex-shrink:0}
+  .nomThumb-fallback{width:46px;height:46px;border-radius:8px;background:#2a1f34;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#5a4a68}
+  .nomInfo{flex:1;min-width:0}
+  .nomNome{margin:0;font-size:.98rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nomMarca{font-family:system-ui,sans-serif;font-size:.75rem;color:var(--gold-soft);margin:1px 0 0}
+  .nomBarWrap{height:5px;background:#2a1f34;border-radius:999px;margin-top:6px;overflow:hidden}
+  .nomBar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-soft));border-radius:999px}
+  .nomStats{font-family:system-ui,sans-serif;font-size:.78rem;color:var(--muted);flex-shrink:0;
+    text-align:right;min-width:70px}
+  .nomCheck{font-size:1.3rem;flex-shrink:0;width:24px;text-align:center}
 
   #empty{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;padding:40px 0}
-
-  .modalBg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;
-    justify-content:center;padding:20px;z-index:20}
-  .modalBg.hidden{display:none}
-  .modal{background:var(--panel);border:1px solid #4a3a58;border-radius:var(--radius);
-    padding:24px;max-width:380px;width:100%;font-family:system-ui,sans-serif}
-  .modal h2{margin:0 0 16px;font-family:'Georgia',serif;color:var(--gold-soft);font-size:1.2rem}
-  .modal label{display:block;font-size:.8rem;color:var(--muted);margin:12px 0 4px}
-  .modal input{width:100%;padding:10px;border-radius:8px;border:1px solid #4a3a58;
-    background:#140e1a;color:var(--text);font-size:.9rem}
-  .modalActions{display:flex;gap:10px;margin-top:20px}
-  .modalActions button{flex:1;padding:11px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
-  .btnCancel{background:#3a2c46;color:var(--text)}
-  .btnSave{background:var(--accent);color:#fff}
+  #semResultado{text-align:center;color:var(--muted);font-family:system-ui,sans-serif;padding:30px 0}
 
   #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2a1f34;
     border:1px solid var(--gold);color:var(--gold-soft);padding:10px 18px;border-radius:999px;
@@ -96,8 +105,8 @@
 <body>
 
 <header>
-  <h1>🏆 Prêmios da Turma</h1>
-  <p>Vota aí no seu perfume favorito — estilo Fragrantica, entre amigos</p>
+  <h1>🏆 Prêmios da Turma 2026</h1>
+  <p>Escolha uma categoria e vote no seu perfume favorito</p>
 </header>
 
 <div id="identBar">
@@ -120,26 +129,24 @@
 </div>
 
 <main>
-  <div id="toolbar"><button id="addBtn">+ Adicionar perfume</button></div>
-  <div id="grid"></div>
-  <div id="empty" class="hidden">Ninguém adicionou nenhum perfume ainda. Seja o primeiro!</div>
-</main>
-
-<div class="modalBg hidden" id="modalBg">
-  <div class="modal">
-    <h2>Novo perfume</h2>
-    <label>Nome do perfume *</label>
-    <input id="fNome" placeholder="Ex: Sauvage Elixir">
-    <label>Marca</label>
-    <input id="fMarca" placeholder="Ex: Dior">
-    <label>Link da imagem (opcional)</label>
-    <input id="fImagem" placeholder="https://...">
-    <div class="modalActions">
-      <button class="btnCancel" id="cancelAdd">Cancelar</button>
-      <button class="btnSave" id="confirmAdd">Adicionar</button>
-    </div>
+  <!-- Painel principal: cards de categorias -->
+  <div id="painelView">
+    <div id="painelGrid"></div>
   </div>
-</div>
+
+  <!-- View de votação de uma categoria -->
+  <div id="categoriaView" class="hidden">
+    <button id="backBtn">← Voltar pras categorias</button>
+    <div id="catHeader">
+      <h2 id="catNomeTitulo"></h2>
+    </div>
+    <div id="catRestritoMsg" class="hidden"></div>
+    <div id="catTotalVotos"></div>
+    <input id="searchBox" type="text" placeholder="Buscar perfume ou marca nessa categoria...">
+    <div id="nomineeList"></div>
+    <div id="semResultado" class="hidden">Nenhum perfume encontrado com esse termo.</div>
+  </div>
+</main>
 
 <div id="toast"></div>
 
@@ -156,9 +163,24 @@ const $ = (id) => document.getElementById(id);
 let myEmail = localStorage.getItem('votos_email') || '';
 let mySexo = localStorage.getItem('votos_sexo') || '';
 let pendingEmail = '';
-let perfumes = [];
-let stats = {};
-let myVotes = {};
+
+let categorias = [];          // [{id, nome, ordem, sexo_restrito}]
+let perfumesById = {};        // id -> {id,nome,marca,imagem_url}
+let indicacoesPorCategoria = {}; // categoria_id -> [perfume_id,...]
+let votosPorCategoria = {};   // categoria_id -> { perfume_id: count }
+let totalVotosPorCategoria = {}; // categoria_id -> total votos
+let meuVotoPorCategoria = {}; // categoria_id -> perfume_id
+let categoriaAtual = null;
+let searchTerm = '';
+
+const ICONES = {
+  'Melhor Perfume Masculino 2026': '🧔',
+  'Melhor Perfume Feminino 2026': '💃',
+  'Melhor Perfume Nicho 2026': '🧪',
+  'Melhor Perfume de Grife 2026': '👑',
+  'Mulheres escolhem: Melhor Perfume Masculino 2026': '🙋‍♀️',
+  'Homens escolhem: Melhor Perfume Feminino 2026': '🙋‍♂️'
+};
 
 function toast(msg){
   const t = $('toast');
@@ -171,6 +193,11 @@ function toast(msg){
 function isValidEmail(e){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim());
 }
+
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return escapeHtml(s); }
 
 function renderIdent(){
   if(myEmail && mySexo){
@@ -191,7 +218,9 @@ async function confirmarIdentidade(email, sexo){
   localStorage.setItem('votos_email', email);
   localStorage.setItem('votos_sexo', sexo);
   renderIdent();
-  await loadMyVotes();
+  await loadMeusVotos();
+  renderPainel();
+  if(categoriaAtual) renderNomineeList();
 }
 
 $('emailCheck').onclick = async () => {
@@ -200,11 +229,9 @@ $('emailCheck').onclick = async () => {
   const { data, error } = await sb.from('pessoas').select('*').eq('email', v).maybeSingle();
   if(error){ toast('Erro ao verificar e-mail'); return; }
   if(data){
-    // já tem sexo cadastrado, não precisa perguntar de novo
     await confirmarIdentidade(v, data.sexo);
     return;
   }
-  // e-mail novo: pede o sexo antes de liberar
   pendingEmail = v;
   $('sexoPicker').classList.remove('hidden');
 };
@@ -214,7 +241,6 @@ document.querySelectorAll('.sexoBtn').forEach(btn => {
     const sexo = btn.dataset.sexo;
     const { error } = await sb.from('pessoas').insert({ email: pendingEmail, sexo });
     if(error){
-      // corrida: alguém (ou outra aba) já cadastrou esse e-mail nesse meio tempo
       const { data } = await sb.from('pessoas').select('*').eq('email', pendingEmail).maybeSingle();
       if(data){ await confirmarIdentidade(pendingEmail, data.sexo); return; }
       toast('Erro ao cadastrar: ' + error.message);
@@ -229,131 +255,240 @@ $('trocarEmail').onclick = () => {
   mySexo = '';
   localStorage.removeItem('votos_email');
   localStorage.removeItem('votos_sexo');
-  myVotes = {};
+  meuVotoPorCategoria = {};
   $('emailInput').value = '';
   $('sexoPicker').classList.add('hidden');
   renderIdent();
-  renderGrid();
+  renderPainel();
+  if(categoriaAtual) renderNomineeList();
 };
 
-$('addBtn').onclick = () => {
-  if(!myEmail){ toast('Informe seu e-mail primeiro'); return; }
-  $('fNome').value=''; $('fMarca').value=''; $('fImagem').value='';
-  $('modalBg').classList.remove('hidden');
-};
-$('cancelAdd').onclick = () => $('modalBg').classList.add('hidden');
+// ===== Carregamento de dados =====
 
-$('confirmAdd').onclick = async () => {
-  const nome = $('fNome').value.trim();
-  const marca = $('fMarca').value.trim();
-  const imagem_url = $('fImagem').value.trim();
-  if(!nome){ toast('Dá um nome pro perfume'); return; }
-  const { error } = await sb.from('perfumes').insert({
-    nome, marca: marca || null, imagem_url: imagem_url || null, adicionado_por: myEmail
-  });
-  if(error){ toast('Erro ao adicionar: ' + error.message); return; }
-  $('modalBg').classList.add('hidden');
-  toast('Perfume adicionado!');
-  await loadAll();
-};
+async function loadCategorias(){
+  const { data, error } = await sb.from('categorias').select('*').order('ordem', { ascending:true });
+  if(error){ toast('Erro ao carregar categorias'); return; }
+  categorias = data || [];
+}
 
 async function loadPerfumes(){
-  const { data, error } = await sb.from('perfumes').select('*').order('created_at', { ascending:false });
+  const { data, error } = await sb.from('perfumes').select('id,nome,marca,imagem_url');
   if(error){ toast('Erro ao carregar perfumes'); return; }
-  perfumes = data || [];
+  perfumesById = {};
+  (data||[]).forEach(p => perfumesById[p.id] = p);
 }
 
-async function loadStats(){
-  const { data, error } = await sb.from('perfume_stats').select('*');
-  if(error) return;
-  stats = {};
-  (data||[]).forEach(s => stats[s.perfume_id] = s);
+async function loadIndicacoes(){
+  const { data, error } = await sb.from('indicacoes').select('categoria_id,perfume_id');
+  if(error){ toast('Erro ao carregar indicações'); return; }
+  indicacoesPorCategoria = {};
+  (data||[]).forEach(row => {
+    (indicacoesPorCategoria[row.categoria_id] ||= []).push(row.perfume_id);
+  });
 }
 
-async function loadMyVotes(){
-  myVotes = {};
+async function loadVotos(){
+  const { data, error } = await sb.from('votos').select('categoria_id,perfume_id');
+  if(error){ toast('Erro ao carregar votos'); return; }
+  votosPorCategoria = {};
+  totalVotosPorCategoria = {};
+  (data||[]).forEach(v => {
+    const m = (votosPorCategoria[v.categoria_id] ||= {});
+    m[v.perfume_id] = (m[v.perfume_id] || 0) + 1;
+    totalVotosPorCategoria[v.categoria_id] = (totalVotosPorCategoria[v.categoria_id] || 0) + 1;
+  });
+}
+
+async function loadMeusVotos(){
+  meuVotoPorCategoria = {};
   if(!myEmail) return;
-  const { data, error } = await sb.from('votos').select('*').eq('email', myEmail);
+  const { data, error } = await sb.from('votos').select('categoria_id,perfume_id').eq('email', myEmail);
   if(error) return;
-  (data||[]).forEach(v => myVotes[v.perfume_id] = v.nota);
-  renderGrid();
+  (data||[]).forEach(v => meuVotoPorCategoria[v.categoria_id] = v.perfume_id);
 }
 
 async function loadAll(){
-  await Promise.all([loadPerfumes(), loadStats()]);
-  if(myEmail) await loadMyVotes();
-  renderGrid();
+  await Promise.all([loadCategorias(), loadPerfumes(), loadIndicacoes(), loadVotos()]);
+  if(myEmail) await loadMeusVotos();
+  renderPainel();
 }
 
-async function votar(perfumeId, nota){
-  if(!myEmail){ toast('Informe seu e-mail primeiro'); return; }
-  const { error } = await sb.from('votos').upsert({
-    perfume_id: perfumeId, email: myEmail, nota, updated_at: new Date().toISOString()
-  }, { onConflict: 'perfume_id,email' });
-  if(error){ toast('Erro ao votar: ' + error.message); return; }
-  myVotes[perfumeId] = nota;
-  await loadStats();
-  renderGrid();
-}
+// ===== Painel principal (cards de categoria) =====
 
-function renderGrid(){
-  const grid = $('grid');
+function renderPainel(){
+  const grid = $('painelGrid');
   grid.innerHTML = '';
-  $('empty').classList.toggle('hidden', perfumes.length > 0);
+  categorias.forEach(cat => {
+    const nominees = indicacoesPorCategoria[cat.id] || [];
+    const totalVotos = totalVotosPorCategoria[cat.id] || 0;
+    const meuVotoId = meuVotoPorCategoria[cat.id];
+    const meuVotoNome = meuVotoId && perfumesById[meuVotoId] ? perfumesById[meuVotoId].nome : null;
+    const icone = ICONES[cat.nome] || '🏆';
 
-  const ordered = [...perfumes].sort((a,b) => {
-    const ma = stats[a.id]?.media || 0, mb = stats[b.id]?.media || 0;
-    return mb - ma;
-  });
+    let badgeRestrito = '';
+    if(cat.sexo_restrito === 'M') badgeRestrito = '<span class="badge restrito">só homens votam</span>';
+    else if(cat.sexo_restrito === 'F') badgeRestrito = '<span class="badge restrito">só mulheres votam</span>';
 
-  ordered.forEach((p, idx) => {
-    const s = stats[p.id] || { media: 0, total_votos: 0 };
-    const meuVoto = myVotes[p.id];
     const card = document.createElement('div');
-    card.className = 'card';
+    card.className = 'catCard';
     card.innerHTML = `
-      <div class="rank">#${idx+1}</div>
-      ${p.imagem_url
-        ? `<img class="thumb" src="${escapeAttr(p.imagem_url)}" alt="" onerror="this.outerHTML='<div class=&quot;thumb-fallback&quot;>🧴</div>'">`
-        : `<div class="thumb-fallback">🧴</div>`}
-      <p class="name">${escapeHtml(p.nome)}</p>
-      ${p.marca ? `<p class="brand">${escapeHtml(p.marca)}</p>` : ''}
-      <div class="stats">
-        <span class="avg">★ ${Number(s.media).toFixed(1)}</span>
-        <span>${s.total_votos} voto${s.total_votos==1?'':'s'}</span>
+      <div class="catIcon">${icone}</div>
+      <p class="catNome">${escapeHtml(cat.nome)}</p>
+      <div class="catMeta">
+        <span class="badge">${nominees.length} concorrentes</span>
+        <span class="badge">${totalVotos} voto${totalVotos===1?'':'s'}</span>
+        ${badgeRestrito}
       </div>
-      <div class="stats" style="font-size:.72rem">
-        <span>♂ ${Number(s.media_m||0).toFixed(1)} (${s.total_m||0})</span>
-        <span>♀ ${Number(s.media_f||0).toFixed(1)} (${s.total_f||0})</span>
-      </div>
-      <div class="voteRow">
-        <input type="range" min="1" max="10" step="1" value="${meuVoto || 5}" data-id="${p.id}">
-        <span class="voteVal">${meuVoto || '–'}</span>
-      </div>
-      ${meuVoto ? `<div class="myVote">seu voto: ${meuVoto}</div>` : `<div class="myVote">arraste e solte pra votar</div>`}
+      ${meuVotoNome ? `<div class="catMyVote">✓ seu voto: ${escapeHtml(meuVotoNome)}</div>` : ''}
     `;
-    const range = card.querySelector('input[type=range]');
-    const valSpan = card.querySelector('.voteVal');
-    range.addEventListener('input', () => { valSpan.textContent = range.value; });
-    range.addEventListener('change', () => votar(p.id, Number(range.value)));
+    card.addEventListener('click', () => abrirCategoria(cat.id));
     grid.appendChild(card);
   });
 }
 
-function escapeHtml(s){
-  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ===== View de categoria =====
+
+function abrirCategoria(categoriaId){
+  categoriaAtual = categoriaId;
+  searchTerm = '';
+  $('searchBox').value = '';
+  $('painelView').classList.add('hidden');
+  $('categoriaView').classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+  renderCatHeader();
+  renderNomineeList();
 }
-function escapeAttr(s){ return escapeHtml(s); }
+
+function voltarPainel(){
+  categoriaAtual = null;
+  $('categoriaView').classList.add('hidden');
+  $('painelView').classList.remove('hidden');
+  renderPainel();
+}
+$('backBtn').onclick = voltarPainel;
+
+$('searchBox').addEventListener('input', (e) => {
+  searchTerm = e.target.value.trim().toLowerCase();
+  renderNomineeList();
+});
+
+function podeVotarNaCategoria(cat){
+  if(!myEmail) return false;
+  if(!cat.sexo_restrito) return true;
+  return mySexo === cat.sexo_restrito;
+}
+
+function renderCatHeader(){
+  const cat = categorias.find(c => c.id === categoriaAtual);
+  if(!cat) return;
+  $('catNomeTitulo').textContent = (ICONES[cat.nome] || '🏆') + ' ' + cat.nome;
+
+  const msg = $('catRestritoMsg');
+  if(cat.sexo_restrito && !podeVotarNaCategoria(cat)){
+    msg.classList.remove('hidden');
+    msg.textContent = myEmail
+      ? `Essa categoria é exclusiva para votantes do sexo ${cat.sexo_restrito === 'M' ? 'masculino' : 'feminino'}. Você pode ver o resultado, mas não pode votar aqui.`
+      : `Essa categoria é exclusiva para votantes do sexo ${cat.sexo_restrito === 'M' ? 'masculino' : 'feminino'}. Entre com seu e-mail pra ver se você pode votar.`;
+  } else {
+    msg.classList.add('hidden');
+  }
+
+  const total = totalVotosPorCategoria[categoriaAtual] || 0;
+  $('catTotalVotos').textContent = `${total} voto${total===1?'':'s'} registrado${total===1?'':'s'} nessa categoria`;
+}
+
+function renderNomineeList(){
+  const cat = categorias.find(c => c.id === categoriaAtual);
+  if(!cat) return;
+  renderCatHeader();
+
+  const nomineeIds = indicacoesPorCategoria[categoriaAtual] || [];
+  const contagem = votosPorCategoria[categoriaAtual] || {};
+  const totalVotos = totalVotosPorCategoria[categoriaAtual] || 0;
+  const meuVotoId = meuVotoPorCategoria[categoriaAtual];
+  const podeVotar = podeVotarNaCategoria(cat);
+
+  let lista = nomineeIds
+    .map(pid => perfumesById[pid])
+    .filter(p => p); // só os que existem
+
+  if(searchTerm){
+    lista = lista.filter(p =>
+      p.nome.toLowerCase().includes(searchTerm) ||
+      (p.marca || '').toLowerCase().includes(searchTerm)
+    );
+  }
+
+  // ordena por votos desc, depois nome
+  lista.sort((a,b) => {
+    const va = contagem[a.id] || 0, vb = contagem[b.id] || 0;
+    if(vb !== va) return vb - va;
+    return a.nome.localeCompare(b.nome, 'pt-BR');
+  });
+
+  const container = $('nomineeList');
+  container.innerHTML = '';
+  $('semResultado').classList.toggle('hidden', lista.length > 0);
+
+  const maxVotos = Math.max(1, ...nomineeIds.map(pid => contagem[pid] || 0));
+
+  lista.forEach(p => {
+    const votos = contagem[p.id] || 0;
+    const pct = totalVotos > 0 ? Math.round((votos / totalVotos) * 100) : 0;
+    const barPct = Math.round((votos / maxVotos) * 100);
+    const selecionado = meuVotoId === p.id;
+
+    const card = document.createElement('div');
+    card.className = 'nomCard' + (selecionado ? ' selected' : '');
+    card.innerHTML = `
+      ${p.imagem_url
+        ? `<img class="nomThumb" src="${escapeAttr(p.imagem_url)}" alt="" onerror="this.outerHTML='<div class=&quot;nomThumb-fallback&quot;>🧴</div>'">`
+        : `<div class="nomThumb-fallback">🧴</div>`}
+      <div class="nomInfo">
+        <p class="nomNome">${escapeHtml(p.nome)}</p>
+        ${p.marca ? `<p class="nomMarca">${escapeHtml(p.marca)}</p>` : ''}
+        <div class="nomBarWrap"><div class="nomBar" style="width:${barPct}%"></div></div>
+      </div>
+      <div class="nomStats">${votos} voto${votos===1?'':'s'}${totalVotos>0?` · ${pct}%`:''}</div>
+      <div class="nomCheck">${selecionado ? '✅' : ''}</div>
+    `;
+    if(podeVotar){
+      card.addEventListener('click', () => votar(categoriaAtual, p.id));
+    } else {
+      card.style.cursor = 'default';
+    }
+    container.appendChild(card);
+  });
+}
+
+async function votar(categoriaId, perfumeId){
+  const cat = categorias.find(c => c.id === categoriaId);
+  if(!myEmail){ toast('Informe seu e-mail primeiro'); return; }
+  if(cat && !podeVotarNaCategoria(cat)){
+    toast('Essa categoria não é pra você votar 🙂');
+    return;
+  }
+  const jaEra = meuVotoPorCategoria[categoriaId] === perfumeId;
+  const { error } = await sb.from('votos').upsert({
+    categoria_id: categoriaId, perfume_id: perfumeId, email: myEmail, updated_at: new Date().toISOString()
+  }, { onConflict: 'categoria_id,email' });
+  if(error){ toast('Erro ao votar: ' + error.message); return; }
+  toast(jaEra ? 'Voto confirmado!' : 'Voto registrado!');
+  await Promise.all([loadVotos(), loadMeusVotos()]);
+  renderNomineeList();
+}
 
 async function init(){
   if(myEmail && !mySexo){
     const { data } = await sb.from('pessoas').select('*').eq('email', myEmail).maybeSingle();
     if(data) mySexo = data.sexo;
-    else { myEmail = ''; } // estado inconsistente, pede pra entrar de novo
+    else { myEmail = ''; }
     localStorage.setItem('votos_sexo', mySexo || '');
   }
   renderIdent();
   await loadAll();
+  if(myEmail) await loadMeusVotos();
+  renderPainel();
 }
 init();
 </script>
