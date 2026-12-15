@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ExtraitArt Awards 2026 — Votação de Perfumes</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
   :root{
-    --bg:#0b0a08; --panel:#15130f; --panel2:#1d1a14; --gold:#c9a227; --gold-soft:#eadba6;
+    --bg:#0c0b09; --panel:#16140f; --panel2:#1e1b14; --gold:#b8860b; --gold-soft:#e0bc60;
     --cream:#f1e6cf; --text:#f1e6cf; --muted:#a79a7c; --accent:#9c7a1f; --danger:#e0637a; --ok:#6fcf97; --radius:16px;
   }
   *{box-sizing:border-box}
@@ -14,19 +15,11 @@
   body{margin:0;font-family:'Georgia',serif;background:
     radial-gradient(circle at 50% 0%, #1a1611 0%, var(--bg) 60%);
     color:var(--text);min-height:100vh;padding-bottom:60px;}
-  header{text-align:center;padding:44px 20px 22px;}
-  .logoMark{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);
-    display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
-    background:radial-gradient(circle,#211c14,#0b0a08);
-    box-shadow:0 0 0 1px rgba(201,162,39,.25), inset 0 0 14px rgba(201,162,39,.15);}
-  .logoMark span{font-family:'Georgia',serif;font-size:1.2rem;letter-spacing:1px;
-    color:var(--gold-soft);font-weight:700}
-  header h1{font-size:1.65rem;margin:0 0 6px;letter-spacing:3px;text-transform:uppercase;
-    background:linear-gradient(90deg,var(--gold-soft),var(--gold));
-    -webkit-background-clip:text;background-clip:text;color:transparent;}
-  header h1 b{display:block;font-size:.85rem;letter-spacing:4px;font-weight:400;margin-top:4px;color:var(--muted);
-    -webkit-text-fill-color:var(--muted)}
-  header p{color:var(--muted);margin:0;font-size:.9rem;font-family:system-ui,sans-serif;letter-spacing:.3px}
+  header{text-align:center;padding:40px 20px 18px;}
+  .logoMark{width:140px;height:140px;margin:0 auto 10px;
+    filter:drop-shadow(0 0 18px rgba(184,134,11,.35));}
+  .logoMark img{width:100%;height:100%;object-fit:contain;display:block}
+  header p{color:var(--muted);margin:10px 0 0;font-size:.9rem;font-family:system-ui,sans-serif;letter-spacing:.3px}
 
   #identBar{max-width:480px;margin:0 auto 24px;padding:14px 16px;background:var(--panel);
     border:1px solid #332c1e;border-radius:var(--radius);font-family:system-ui,sans-serif;
@@ -60,13 +53,13 @@
     text-align:left}
   .catCard:hover{transform:translateY(-3px);border-color:var(--gold)}
   .catCard::before{content:"";position:absolute;top:-40%;right:-30%;width:160px;height:160px;
-    background:radial-gradient(circle,rgba(201,162,39,.18),transparent 70%);pointer-events:none}
+    background:radial-gradient(circle,rgba(184,134,11,.18),transparent 70%);pointer-events:none}
   .catIcon{font-size:2rem;line-height:1}
   .catNome{font-size:1.15rem;margin:0;line-height:1.3}
   .catMeta{font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);
     display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .badge{font-family:system-ui,sans-serif;font-size:.68rem;padding:3px 9px;border-radius:999px;
-    border:1px solid rgba(201,162,39,.4);color:var(--gold-soft);background:rgba(0,0,0,.25)}
+    border:1px solid rgba(184,134,11,.4);color:var(--gold-soft);background:rgba(0,0,0,.25)}
   .badge.restrito{border-color:rgba(224,99,122,.5);color:#ffb3c0}
   .catMyVote{font-family:system-ui,sans-serif;font-size:.78rem;color:var(--ok);margin-top:2px}
 
@@ -116,8 +109,7 @@
 <body>
 
 <header>
-  <div class="logoMark"><span>ÉA</span></div>
-  <h1>ExtraitArt<b>AWARDS 2026</b></h1>
+  <div class="logoMark"><img src="assets/logo.png" alt="Extrait Art Awards 2026"></div>
   <p>Escolha uma categoria e vote no seu perfume favorito</p>
 </header>
 
