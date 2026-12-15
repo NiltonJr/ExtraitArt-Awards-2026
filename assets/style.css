@@ -403,3 +403,109 @@ dialog {
     scroll-margin-top: 170px;
   }
 }
+
+#whoami {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  min-width: 0;
+}
+#whoamiEmail {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+#whoamiSexo {
+  color: #bcb9b4;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+#trocarEmail {
+  min-height: 44px;
+  white-space: nowrap;
+}
+#progress.complete {
+  color: var(--gold);
+  font-size: 12px;
+}
+.complete span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 550;
+  margin-bottom: 4px;
+}
+.complete progress {
+  height: 4px;
+}
+#repeatVote {
+  color: var(--gold);
+  line-height: 1.5;
+}
+.tile.picked .stage {
+  padding: 6px 4%;
+}
+.tile.picked .stage img {
+  width: 100%;
+  object-position: center;
+}
+.tile .caption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.tile .caption small {
+  line-height: 1.4;
+  margin-top: 6px;
+}
+.item img,
+.item .empty {
+  height: 196px;
+}
+@media (max-width: 640px) {
+  .identity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #whoami {
+    font-size: 13px;
+  }
+  .tile .caption {
+    padding: 0;
+    align-self: stretch;
+  }
+  .tile .stage {
+    height: 134px;
+  }
+  .tile.picked .stage {
+    padding: 4px;
+  }
+  .tile .num {
+    z-index: 3;
+  }
+  .item img,
+  .item .empty {
+    height: 156px;
+  }
+  .row:has(.complete) {
+    gap: 8px;
+  }
+}
+@media (max-width: 370px) {
+  #progress.complete {
+    width: 100%;
+  }
+  .complete span {
+    display: inline-flex;
+    margin-right: 10px;
+  }
+}
