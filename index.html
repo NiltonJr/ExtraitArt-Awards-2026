@@ -104,6 +104,39 @@
   #toast.show{opacity:1}
 
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* ===== Responsivo (celular) ===== */
+  @media (max-width:480px){
+    header{padding:28px 14px 14px}
+    .logoMark{width:104px;height:104px}
+    header p{font-size:.82rem}
+
+    main{padding:0 10px}
+    #identBar{padding:12px 12px;gap:6px;margin-bottom:18px}
+    #identBar input{min-width:0;width:100%}
+    #identBar button{width:100%}
+    #sexoPicker{flex-direction:column}
+    .sexoBtn{max-width:none;width:100%}
+
+    #painelGrid{grid-template-columns:1fr;gap:14px}
+    .catCard{padding:18px 16px}
+    .catIcon{font-size:1.7rem}
+    .catNome{font-size:1.05rem}
+
+    .nomCard{padding:10px 10px;gap:10px}
+    .nomThumb,.nomThumb-fallback{width:38px;height:38px}
+    .nomThumb-fallback{font-size:1.1rem}
+    .nomNome{font-size:.9rem}
+    .nomMarca{font-size:.7rem}
+    .nomStats{min-width:52px;font-size:.7rem}
+    .nomCheck{width:18px;font-size:1.1rem}
+    #searchBox{padding:10px 12px;font-size:.85rem}
+  }
+
+  @media (max-width:360px){
+    .nomStats{min-width:44px}
+    .nomMarca{display:none}
+  }
 </style>
 </head>
 <body>
