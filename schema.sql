@@ -47,7 +47,7 @@ create table if not exists indicacoes (
   unique (categoria_id, perfume_id)
 );
 
--- votos: um voto por pessoa por categoria (upsert = pode trocar o voto).
+-- Cada e-mail pode votar uma vez por perfume em cada categoria.
 create table if not exists votos (
   id uuid primary key default gen_random_uuid(),
   categoria_id uuid not null references categorias(id) on delete cascade,
@@ -55,7 +55,10 @@ create table if not exists votos (
   email text not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (categoria_id, email)
+  ativo boolean not null default true,
+  constraint votos_email_canonico check (email = lower(btrim(email))),
+  constraint votos_indicacao_fk foreign key (categoria_id, perfume_id) references indicacoes(categoria_id, perfume_id),
+  constraint votos_categoria_perfume_email_key unique (categoria_id, perfume_id, email)
 );
 
 create index if not exists indicacoes_categoria_id_idx on indicacoes(categoria_id);

@@ -390,8 +390,42 @@
         padding: 12px;
       }
     }
+    .group {
+      min-width: 0;
+    }
+    .group .line {
+      width: 100%;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+    .entry {
+      width: 100%;
+      text-align: left;
+      border-top: 1px solid var(--line);
+      padding: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    .entry img,
+    .entry .empty {
+      height: 78px;
+      width: 62px;
+      object-fit: contain;
+    }
+    .entry svg {
+      margin-left: auto;
+      color: var(--gold);
+    }
+    #grid .multiple .stage img {
+      width: 32%;
+      height: 88%;
+      margin: 0;
+    }
+    #grid .multiple .stage img:first-of-type:nth-last-of-type(2),
+    #grid .multiple .stage img:last-of-type:nth-of-type(2) {
+      width: 45%;
+    }
   </style>
-  <link rel="stylesheet" href="assets/style.css?v=3" />
+  <link rel="stylesheet" href="assets/style.css?v=4" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
@@ -509,7 +543,7 @@
     let indicacoesPorCategoria = {}; // categoria_id -> [perfume_id,...]
     let votosPorCategoria = {}; // categoria_id -> { perfume_id: count }
     let totalVotosPorCategoria = {}; // categoria_id -> total votos
-    let meuVotoPorCategoria = {}; // categoria_id -> perfume_id
+    let meusVotos = {}; // categoria_id -> Set de perfumes
     function toast(msg) {
       const t = $("toast");
       t.textContent = msg;
@@ -575,14 +609,15 @@
     // indicacoes tem 3076 linhas, então sem paginação as últimas categorias
     // cadastradas (Nicho, Grife, Mulheres/Homens escolhem) ficavam sem nenhum
     // concorrente carregado. fetchAllRows busca em páginas de 1000 até acabar.
-    async function fetchAllRows(table, columns) {
+    async function fetchAllRows(table, columns, email) {
       const PAGE_SIZE = 1000;
       let all = [];
       let from = 0;
       while (true) {
-        const { data, error } = await sb
-          .from(table)
-          .select(columns)
+        let query = sb.from(table).select(columns);
+        if (table === "votos") query = query.eq("ativo", true);
+        if (email) query = query.eq("email", email);
+        const { data, error } = await query
           .order("id")
           .range(from, from + PAGE_SIZE - 1);
         if (error) return { error };
@@ -676,7 +711,7 @@
       mySexo = "";
       localStorage.removeItem("votos_email");
       localStorage.removeItem("votos_sexo");
-      meuVotoPorCategoria = {};
+      meusVotos = {};
       $("emailInput").value = "";
       $("sexoPicker").classList.add("hidden");
       renderIdent();
@@ -733,18 +768,26 @@
     }
 
     async function loadMeusVotos() {
-      meuVotoPorCategoria = {};
+      meusVotos = {};
       if (!myEmail) return;
-      const { data, error } = await sb
-        .from("votos")
-        .select("categoria_id,perfume_id")
-        .eq("email", myEmail);
+      const email = myEmail;
+      const { data, error } = await fetchAllRows(
+        "votos",
+        "categoria_id,perfume_id",
+        email,
+      );
       if (error) throw error;
-      (data || []).forEach(
-        (v) => (meuVotoPorCategoria[v.categoria_id] = v.perfume_id),
+      if (email !== myEmail) return;
+      data.forEach((v) =>
+        (meusVotos[v.categoria_id] ??= new Set()).add(v.perfume_id),
       );
     }
-
+    function selected(c) {
+      return (meusVotos[c.id] ??= new Set());
+    }
+    function tally(n) {
+      return n === 1 ? "1 voto" : n + " votos";
+    }
     function podeVotarNaCategoria(cat) {
       if (!myEmail) return false;
       if (!cat.sexo_restrito) return true;
@@ -753,7 +796,6 @@
 
     const grid = $("grid"),
       q = $("q"),
-      votes = {},
       titles = [
         "Masculino",
         "Feminino",
@@ -803,12 +845,12 @@
       $("progress").hidden = false;
       const eligible = cats.filter((c) => !myEmail || podeVotarNaCategoria(c));
       const total = eligible.length,
-        n = eligible.filter((c) => meuVotoPorCategoria[c.id]).length;
+        n = eligible.filter((c) => selected(c).size).length;
       const complete = !!myEmail && total > 0 && n === total;
       $("progress").classList.toggle("complete", complete);
       $("progress").innerHTML =
         (complete
-          ? '<span><i data-lucide="circle-check"></i>Votação concluída</span>'
+          ? '<span><i data-lucide="circle-check"></i>Todas as categorias votadas</span>'
           : "") +
         n +
         " de " +
@@ -820,25 +862,63 @@
         '"></progress>';
       $("status").textContent = only && !n ? "Nenhum voto registrado." : "";
       cats.forEach((c, j) => {
-        let v = votes[j];
+        const picks = c.items.filter((p) => selected(c).has(p.id));
+        const v = picks.length;
+        if (only && v) {
+          const group = document.createElement("section");
+          group.className = "group";
+          const title = document.createElement("button");
+          title.className = "line";
+          title.innerHTML =
+            "<h2>" +
+            titles[j] +
+            "</h2><small>" +
+            tally(v) +
+            '</small><i data-lucide="arrow-right"></i>';
+          title.onclick = () => openCat(j);
+          group.append(title);
+          for (const p of picks) {
+            const entry = document.createElement("button");
+            entry.className = "entry";
+            entry.innerHTML =
+              photo(p) +
+              "<div>" +
+              esc(p.nome) +
+              "<small>" +
+              esc(p.marca) +
+              '</small></div><i data-lucide="check"></i>';
+            entry.onclick = () => {
+              openCat(j);
+              q.value = p.nome;
+              search();
+            };
+            group.append(entry);
+          }
+          grid.append(group);
+          return;
+        }
         if (only && !v) return;
         let b = document.createElement("button");
-        b.className = v ? "tile picked" : "tile";
+        b.className = v ? "tile picked" + (v > 1 ? " multiple" : "") : "tile";
         b.style.setProperty("--i", j);
-        let photos = c.items.filter((p) => p.imagem_url && p !== v);
+        let photos = c.items.filter((p) => p.imagem_url);
         b.innerHTML =
           '<div class="stage"><span class="num">0' +
           (j + 1) +
           "</span>" +
           (v
-            ? photo(v)
+            ? picks.slice(0, 3).map(photo).join("")
             : sets[j].map((i) => photo(photos[i % photos.length])).join("")) +
           '</div><div class="caption"><div class="line"><h2>' +
           titles[j] +
           '</h2><i data-lucide="' +
           (v ? "check" : "arrow-right") +
           '"></i></div><small>' +
-          (v ? "Seu voto · " + esc(v.nome) : c.items.length + " indicados") +
+          (v
+            ? v === 1
+              ? "Seu voto · " + esc(picks[0].nome)
+              : "Você escolheu " + v + " · " + c.items.length + " indicados"
+            : c.items.length + " indicados") +
           "</small></div>";
         b.onclick = () => openCat(j);
         grid.append(b);
@@ -860,21 +940,25 @@
       grid.className = "list";
       search();
     }
-    function search() {
+    function search(keepOrder = false) {
       let c = cats[current],
         counts = votosPorCategoria[c.id] || {};
-      results = c.items.filter((p) =>
-        norm(p.nome + " " + p.marca).includes(norm(q.value.trim())),
-      );
-      results.sort(
-        (a, b) =>
-          Number(b === votes[current]) - Number(a === votes[current]) ||
-          (counts[b.id] || 0) - (counts[a.id] || 0) ||
-          a.nome.localeCompare(b.nome, "pt-BR"),
-      );
+      if (!keepOrder) {
+        results = c.items.filter((p) =>
+          norm(p.nome + " " + p.marca).includes(norm(q.value.trim())),
+        );
+        results.sort(
+          (a, b) =>
+            (counts[b.id] || 0) - (counts[a.id] || 0) ||
+            a.nome.localeCompare(b.nome, "pt-BR"),
+        );
+      }
       $("status").textContent =
-        (totalVotosPorCategoria[c.id] || 0) +
-        " votos · " +
+        ((myEmail && !c.sexo_restrito) || podeVotarNaCategoria(c)
+          ? "Seus votos · " + selected(c).size + "  •  Total · "
+          : "") +
+        tally(totalVotosPorCategoria[c.id] || 0) +
+        " · " +
         (results.length
           ? results.length + " resultado" + (results.length === 1 ? "" : "s")
           : "Nenhum perfume encontrado") +
@@ -893,8 +977,9 @@
           total = totalVotosPorCategoria[c.id] || 0;
         let blocked = myEmail && !podeVotarNaCategoria(c);
         let b = document.createElement("button"),
-          chosen = votes[current] === p;
+          chosen = selected(c).has(p.id);
         b.disabled = !!blocked;
+        b.setAttribute("aria-pressed", String(chosen));
         b.className = "item" + (chosen ? " picked" : "");
         b.innerHTML =
           photo(p) +
@@ -912,10 +997,8 @@
             : !myEmail
               ? "Entrar para votar"
               : chosen
-                ? "✓ Seu voto"
-                : votes[current]
-                  ? "Trocar voto"
-                  : "Votar") +
+                ? "✓ Votado · Retirar"
+                : "Votar") +
           "</span>";
         b.onclick = () => {
           if (!myEmail) {
@@ -923,18 +1006,14 @@
             toast("Informe seu e-mail para votar");
             return;
           }
-          if (chosen) {
-            q.value = "";
-            search();
-            scrollTo(0, 0);
-            return;
-          }
-          $("question").textContent = votes[current]
-            ? "Trocar voto?"
+          $("question").textContent = chosen
+            ? "Retirar voto?"
             : "Confirmar voto?";
+          $("yes").textContent = chosen ? "Retirar voto" : "Confirmar voto";
           $("choice").textContent = p.marca + " · " + p.nome;
           const other = current === 0 ? 1 : current === 1 ? 0 : null;
-          const repeated = other !== null && votes[other]?.id === p.id;
+          const repeated =
+            !chosen && other !== null && selected(cats[other]).has(p.id);
           $("repeatVote").hidden = !repeated;
           $("repeatVote").textContent = repeated
             ? "Você já escolheu esse perfume em " +
@@ -948,30 +1027,46 @@
           $("yes").onclick = async () => {
             if (!myEmail || !podeVotarNaCategoria(c)) return;
             $("yes").disabled = true;
+            $("confirmVote").querySelector("button").disabled = true;
+            $("confirmVote").oncancel = (e) => e.preventDefault();
             try {
               const { error } = await sb.from("votos").upsert(
                 {
                   categoria_id: c.id,
                   perfume_id: p.id,
                   email: myEmail,
+                  ativo: !chosen,
                   updated_at: new Date().toISOString(),
                 },
-                { onConflict: "categoria_id,email" },
+                { onConflict: "categoria_id,perfume_id,email" },
               );
               if (error) throw error;
-              meuVotoPorCategoria[c.id] = p.id;
-              votes[current] = p;
+              const keep = limit;
+              const top = b.getBoundingClientRect().top;
+              if (chosen) selected(c).delete(p.id);
+              else selected(c).add(p.id);
               $("confirmVote").close();
-              home();
-              toast("Voto registrado!");
-              await loadVotos().catch(() =>
-                toast("Voto salvo. Recarregue para atualizar a contagem."),
-              );
+              const counts = (votosPorCategoria[c.id] ??= {});
+              const delta = chosen ? -1 : 1;
+              counts[p.id] = Math.max(0, (counts[p.id] || 0) + delta);
+              totalVotosPorCategoria[c.id] = Math.max(0, total + delta);
+              search(true);
+              const idx = results.indexOf(p);
+              while (limit < Math.max(keep, idx + 1) && limit < results.length)
+                next();
+              const target = grid.children[idx];
+              if (target) {
+                target.focus({ preventScroll: true });
+                scrollBy(0, target.getBoundingClientRect().top - top);
+              }
+              toast(chosen ? "Voto retirado" : "Voto registrado");
             } catch (e) {
               $("confirmVote").close();
               toast("Erro ao votar. " + describeFetchError(e));
             } finally {
               $("yes").disabled = false;
+              $("confirmVote").querySelector("button").disabled = false;
+              $("confirmVote").oncancel = null;
             }
           };
           $("confirmVote").showModal();
@@ -992,11 +1087,6 @@
 
     function syncVotes() {
       if (!cats) return;
-      cats.forEach((c, j) => {
-        const v = perfumesById[meuVotoPorCategoria[c.id]];
-        if (v) votes[j] = v;
-        else delete votes[j];
-      });
       if (current == null) home(only);
       else search();
     }

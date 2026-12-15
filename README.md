@@ -13,9 +13,7 @@ vencedor por categoria), inspirado nos Awards do Fragrantica. Site estático
   "Mulheres escolhem" / "Homens escolhem"). Cada card mostra quantos
   concorrentes tem e quantos votos já foram registrados.
 - Ao clicar num card, abre a lista de concorrentes daquela categoria
-  (com busca por nome/marca), ordenada pelo número de votos. Um clique no
-  concorrente registra o voto — um voto por pessoa por categoria, dá pra
-  trocar depois (substitui o voto anterior).
+  (com busca por nome/marca), ordenada pelo número de votos ativos. Cada e-mail pode votar em vários perfumes por categoria, uma vez por perfume. É possível retirar e reativar cada voto separadamente.
 - Categorias com sexo_restrito ("Mulheres escolhem..." / "Homens
   escolhem...") só aceitam voto de quem tem o sexo correspondente; quem não
   pode votar ainda assim vê o resultado. Essa restrição é aplicada tanto no
