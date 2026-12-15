@@ -509,3 +509,156 @@ dialog {
     margin-right: 10px;
   }
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#theme {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  color: var(--gold);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+#theme:hover {
+  border-color: var(--gold);
+}
+#theme svg {
+  width: 21px;
+  height: 21px;
+}
+html:not(.light) #theme .moon,
+.light #theme .sun {
+  display: none;
+}
+@media (max-width: 480px) {
+  .actions {
+    gap: 6px;
+  }
+  header {
+    gap: 4px;
+  }
+}
+@media (max-width: 405px) {
+  .brand img {
+    display: block;
+    width: 40px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .actions {
+    gap: 3px;
+  }
+}
+@media (max-width: 387px) {
+  #mine {
+    font-size: 0;
+    gap: 0;
+    width: 44px;
+    justify-content: center;
+  }
+  #mine svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-width: 343px) {
+  .brand img {
+    width: 30px;
+  }
+  .actions {
+    gap: 0;
+  }
+}
+.light body {
+  --gold: #855300;
+  --line: #e1d8c7;
+  --accent: #e9ab25;
+  background: white;
+  color: #171614;
+}
+.light nav {
+  border-bottom-color: #c99324;
+}
+.light .brand span:before,
+.light .brand span:after {
+  background: var(--accent);
+}
+.light .stage {
+  background: #fffdf8;
+}
+.light .stage:before {
+  background: radial-gradient(
+    ellipse at 50% 86%,
+    #f3e4bf,
+    #fffaf0 54%,
+    #fffdf9
+  );
+  border-bottom-color: #d4a346;
+}
+.light .stage:after {
+  border-color: #d7a34266;
+  box-shadow:
+    0 0 0 6px #fff3,
+    0 0 0 7px #d7a34233;
+}
+.light .stage img,
+.light .item img {
+  filter: drop-shadow(0 5px 4px #4a320f26);
+}
+.light .caption small,
+.light .muted,
+.light #progress:not(.complete),
+.light #whoamiSexo,
+.light footer {
+  color: #58534b;
+}
+.light .picked .caption small {
+  color: var(--gold);
+}
+.light .item.picked,
+.light .tile.picked .stage {
+  outline-color: #b67c06;
+  background: #fff7df;
+}
+.light .row:has(#search:not([hidden])),
+.light dialog {
+  background: white;
+  color: #171614;
+}
+.light #q {
+  color: #171614;
+}
+.light #q::placeholder,
+.light #emailInput::placeholder {
+  color: #655f55;
+}
+.light #emailInput,
+.light #search,
+.light dialog {
+  border-color: #948362;
+}
+.light #yes,
+.light #emailCheck,
+.light .sexoBtn,
+.light #toast {
+  background: var(--accent);
+  color: #171614;
+}
+.light progress,
+.light progress::-webkit-progress-bar {
+  background: #ede6d8;
+}
+.light progress::-webkit-progress-value {
+  background: #b87a00;
+}
+@media (hover: hover) {
+  .light .item:hover {
+    background: #fff8e8;
+  }
+}

@@ -4,6 +4,23 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>ExtraitArt Awards 2026 — Votação de Perfumes</title>
+  <meta name="theme-color" content="#101011" />
+  <script>
+    function setTheme(light) {
+      document.documentElement.classList.toggle("light", light);
+      document.querySelector('meta[name="theme-color"]').content = light
+        ? "#ffffff"
+        : "#101011";
+      const button = document.getElementById("theme");
+      if (button) {
+        button.title = light ? "Ativar modo escuro" : "Ativar modo claro";
+        button.setAttribute("aria-label", button.title);
+      }
+    }
+    try {
+      setTheme(localStorage.getItem("extraitart_theme") === "light");
+    } catch {}
+  </script>
   <link rel="icon" href="assets/favicon.png" /><style>
     * {
       box-sizing: border-box;
@@ -374,17 +391,39 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/style.css?v=3" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
         <img src="assets/logo.png" alt="" />
-        <div>ExtraitArt<span>Awards 2026</span></div></button
-      ><button id="mine" onclick="home(!only)">
-        <i data-lucide="bookmark"></i>Meus votos
+        <div>ExtraitArt<span>Awards 2026</span></div>
       </button>
+      <div class="actions">
+        <button type="button" id="theme" aria-label="Ativar modo claro">
+          <i data-lucide="sun" class="sun" aria-hidden="true"></i>
+          <i data-lucide="moon" class="moon" aria-hidden="true"></i>
+        </button>
+        <button
+          id="mine"
+          title="Meus votos"
+          aria-label="Meus votos"
+          onclick="home(!only)"
+        >
+          <i data-lucide="bookmark"></i>Meus votos
+        </button>
+      </div>
     </header>
   </nav>
+  <script>
+    setTheme(document.documentElement.classList.contains("light"));
+    document.getElementById("theme").onclick = () => {
+      const light = !document.documentElement.classList.contains("light");
+      setTheme(light);
+      try {
+        localStorage.setItem("extraitart_theme", light ? "light" : "dark");
+      } catch {}
+    };
+  </script>
   <main>
     <div id="identBar">
       <input
@@ -449,6 +488,9 @@
   </dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/lucide.min.js"></script>
+  <script>
+    window.lucide?.createIcons();
+  </script>
   <script>
     // ======= CONFIGURE AQUI =======
     const SUPABASE_URL = "https://jhgemvhzzwnlytbrcfza.supabase.co";
