@@ -126,7 +126,6 @@
       align-items: end;
       height: 190px;
       padding: 20px 6% 12px;
-      background: var(--tone);
     }
     .stage img {
       flex: none;
@@ -375,6 +374,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="assets/style.css" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
@@ -438,7 +438,7 @@
     <section id="grid"></section>
     <button id="more" hidden>Ver mais</button>
   </main>
-  <dialog id="confirmVote">
+  <dialog id="confirmVote" aria-labelledby="question">
     <h2 id="question"></h2>
     <img id="pic" alt="" />
     <p id="choice"></p>
@@ -720,14 +720,6 @@
         "Masculino por elas",
         "Feminino por eles",
       ],
-      tones = [
-        "#183637",
-        "#412932",
-        "#303327",
-        "#302b3a",
-        "#1b3042",
-        "#3c2820",
-      ],
       sets = [
         [6, 0, 3],
         [4, 8, 0],
@@ -753,7 +745,7 @@
           .replaceAll(">", "&gt;");
     function photo(p) {
       return p?.imagem_url
-        ? '<img alt="" src="' + escapeAttr(p.imagem_url) + '">'
+        ? '<img loading="lazy" alt="" src="' + escapeAttr(p.imagem_url) + '">'
         : '<div class="empty">Sem foto</div>';
     }
     function home(filter = false) {
@@ -783,16 +775,16 @@
         let v = votes[j];
         if (only && !v) return;
         let b = document.createElement("button");
-        b.className = "tile";
-        b.style.setProperty("--tone", tones[j]);
+        b.className = v ? "tile picked" : "tile";
+        b.style.setProperty("--i", j);
         let photos = c.items.filter((p) => p.imagem_url && p !== v);
         b.innerHTML =
           '<div class="stage"><span class="num">0' +
           (j + 1) +
           "</span>" +
-          sets[j]
-            .map((i, k) => photo(k === 1 && v ? v : photos[i % photos.length]))
-            .join("") +
+          (v
+            ? photo(v)
+            : sets[j].map((i) => photo(photos[i % photos.length])).join("")) +
           '</div><div class="caption"><div class="line"><h2>' +
           titles[j] +
           '</h2><i data-lucide="' +
@@ -828,6 +820,7 @@
       );
       results.sort(
         (a, b) =>
+          Number(b === votes[current]) - Number(a === votes[current]) ||
           (counts[b.id] || 0) - (counts[a.id] || 0) ||
           a.nome.localeCompare(b.nome, "pt-BR"),
       );
@@ -883,7 +876,9 @@
             return;
           }
           if (chosen) {
-            home(true);
+            q.value = "";
+            search();
+            scrollTo(0, 0);
             return;
           }
           $("question").textContent = votes[current]
@@ -896,17 +891,15 @@
             if (!myEmail || !podeVotarNaCategoria(c)) return;
             $("yes").disabled = true;
             try {
-              const { error } = await sb
-                .from("votos")
-                .upsert(
-                  {
-                    categoria_id: c.id,
-                    perfume_id: p.id,
-                    email: myEmail,
-                    updated_at: new Date().toISOString(),
-                  },
-                  { onConflict: "categoria_id,email" },
-                );
+              const { error } = await sb.from("votos").upsert(
+                {
+                  categoria_id: c.id,
+                  perfume_id: p.id,
+                  email: myEmail,
+                  updated_at: new Date().toISOString(),
+                },
+                { onConflict: "categoria_id,email" },
+              );
               if (error) throw error;
               meuVotoPorCategoria[c.id] = p.id;
               votes[current] = p;
@@ -930,7 +923,13 @@
       limit += 24;
       $("more").hidden = results.length <= limit;
     }
-    q.oninput = search;
+    q.oninput = () => {
+      search();
+      const toolbar = q.closest(".row");
+      if (toolbar.getBoundingClientRect().top <= 0) {
+        $("status").scrollIntoView({ block: "start" });
+      }
+    };
     $("more").onclick = next;
 
     function syncVotes() {
