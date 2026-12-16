@@ -392,7 +392,7 @@
       width: 45%;
     }
   </style>
-  <link rel="stylesheet" href="assets/style.css?v=8" />
+  <link rel="stylesheet" href="assets/style.css?v=9" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
@@ -496,6 +496,9 @@
     <section id="grid"></section>
     <button id="more" hidden>Ver mais</button>
   </main>
+  <button id="toTop" type="button" aria-label="Voltar ao topo" title="Voltar ao topo" hidden>
+    <i data-lucide="arrow-up-to-line" aria-hidden="true"></i>
+  </button>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/lucide.min.js"></script>
   <script>
@@ -929,6 +932,7 @@
         request = ++rankingRequest;
       only = false;
       current = null;
+      updateTopButton();
       $("mine").classList.remove("active");
       $("rankNav").setAttribute("aria-current", "page");
       $("rankNav").href = $("rankingLink").href = "#ranking-" + (j + 1);
@@ -1028,6 +1032,7 @@
       if (!cats) return;
       only = filter;
       current = null;
+      updateTopButton();
       scrollTo(0, 0);
       grid.className = "";
       grid.replaceChildren();
@@ -1121,6 +1126,22 @@
       }
       window.lucide?.createIcons();
     }
+    const toTop = $("toTop");
+    function updateTopButton() {
+      toTop.hidden = current == null || window.scrollY < 240;
+    }
+    window.addEventListener("scroll", updateTopButton, { passive: true });
+    window.addEventListener("resize", updateTopButton);
+    toTop.onclick = () => {
+      $("back").focus({ preventScroll: true });
+      window.scrollTo({
+        top: 0,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    };
+
     function openCat(j) {
       $("rankNav").href = $("rankingLink").href = "#ranking-" + (j + 1);
       current = j;
