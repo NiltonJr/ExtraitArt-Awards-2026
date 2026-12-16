@@ -425,7 +425,7 @@
       width: 45%;
     }
   </style>
-  <link rel="stylesheet" href="assets/style.css?v=5" />
+  <link rel="stylesheet" href="assets/style.css?v=6" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
@@ -490,6 +490,16 @@
       <button id="trocarEmail">Trocar conta</button>
     </div>
 
+    <section class="deadline">
+      <div>
+        <strong id="clockTitle">A votação termina em</strong
+        ><small>31 de dezembro de 2026 às 23h59 · Brasília</small>
+      </div>
+      <div id="clock" role="timer"></div>
+      <a id="rankingLink" href="#ranking-1"
+        >Ranking <i data-lucide="trophy"></i
+      ></a>
+    </section>
     <div id="toast" role="status"></div>
     <button id="back" onclick="home(only)" hidden>
       <i data-lucide="arrow-left"></i>Categorias
@@ -506,6 +516,12 @@
           aria-label="Buscar perfume ou marca"
       /></label>
     </div>
+    <div
+      id="rankTabs"
+      aria-label="Categorias do ranking"
+      role="group"
+      hidden
+    ></div>
     <p id="status" class="muted" role="status">Carregando categorias…</p>
     <section id="grid"></section>
     <button id="more" hidden>Ver mais</button>
@@ -827,39 +843,166 @@
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;");
-    document.addEventListener("error", (event) => {
-      const img = event.target;
-      if (!(img instanceof HTMLImageElement)) return;
-      const match = img.src.match(
-        /^https:\/\/fimgs\.net\/mdimg\/(perfume-thumbs|perfume)\/375x500\.(\d+)\.(png|jpg)$/,
-      );
-      if (!match) return;
-      const [, folder, id, format] = match;
-      const base = "https://fimgs.net/mdimg/perfume/375x500." + id;
-      if (folder === "perfume-thumbs") {
-        img.src = base + ".png";
-        return;
-      }
-      if (format === "png") {
-        img.src = base + ".jpg";
-        return;
-      }
-      if (img.id === "pic") {
-        img.hidden = true;
-        return;
-      }
-      const placeholder = document.createElement("div");
-      placeholder.className = "empty";
-      placeholder.textContent = "Sem foto";
-      img.replaceWith(placeholder);
-    }, true);
+    document.addEventListener(
+      "error",
+      (event) => {
+        const img = event.target;
+        if (!(img instanceof HTMLImageElement)) return;
+        const match = img.src.match(
+          /^https:\/\/fimgs\.net\/mdimg\/(perfume-thumbs|perfume)\/375x500\.(\d+)\.(png|jpg)$/,
+        );
+        if (!match) return;
+        const [, folder, id, format] = match;
+        const base = "https://fimgs.net/mdimg/perfume/375x500." + id;
+        if (folder === "perfume-thumbs") {
+          img.src = base + ".png";
+          return;
+        }
+        if (format === "png") {
+          img.src = base + ".jpg";
+          return;
+        }
+        if (img.id === "pic") {
+          img.hidden = true;
+          return;
+        }
+        const placeholder = document.createElement("div");
+        placeholder.className = "empty";
+        placeholder.textContent = "Sem foto";
+        img.replaceWith(placeholder);
+      },
+      true,
+    );
 
     function photo(p) {
       return p?.imagem_url
-        ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + escapeAttr(p.imagem_url) + '">'
+        ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' +
+            escapeAttr(p.imagem_url) +
+            '">'
         : '<div class="empty">Sem foto</div>';
     }
+    const deadline = Date.parse("2026-12-31T23:59:00-03:00");
+    const closed = () => Date.now() >= deadline;
+    let timer;
+    function tick() {
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (!seconds) {
+        clearInterval(timer);
+        $("clockTitle").textContent = "Votação encerrada";
+        $("clock").hidden = true;
+        if ($("confirmVote").open) $("confirmVote").close();
+        if (current != null) search(true);
+        return;
+      }
+      $("clock").innerHTML = [
+        Math.floor(seconds / 86400),
+        Math.floor(seconds / 3600) % 24,
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+      ]
+        .map(
+          (n, i) =>
+            "<div><b>" +
+            String(n).padStart(2, "0") +
+            "</b>" +
+            ["Dias", "Horas", "Minutos", "Segundos"][i] +
+            "</div>",
+        )
+        .join("");
+    }
+    timer = setInterval(tick, 1000);
+    tick();
+    function rankIndex() {
+      const m = location.hash.match(/^#ranking-([1-6])$/);
+      return m ? Number(m[1]) - 1 : null;
+    }
+    function exitRank() {
+      if (rankIndex() != null)
+        history.replaceState(null, "", location.pathname + location.search);
+      $("rankTabs").hidden = true;
+      $("rankingLink").hidden = false;
+    }
+    function showRanking(j) {
+      const c = cats[j],
+        counts = votosPorCategoria[c.id] || {},
+        total = totalVotosPorCategoria[c.id] || 0;
+      only = false;
+      current = null;
+      $("mine").classList.remove("active");
+      $("heading").textContent = "Ranking";
+      $("back").hidden = false;
+      $("back").onclick = () => home();
+      $("search").hidden =
+        $("progress").hidden =
+        $("more").hidden =
+        $("rankingLink").hidden =
+          true;
+      $("rankTabs").hidden = false;
+      $("rankTabs").innerHTML = titles
+        .map(
+          (name, k) =>
+            '<a href="#ranking-' +
+            (k + 1) +
+            '" ' +
+            (k === j ? 'aria-current="page"' : "") +
+            ">" +
+            name +
+            "</a>",
+        )
+        .join("");
+      $("status").textContent =
+        titles[j] +
+        " · " +
+        (total
+          ? tally(total) +
+            " na categoria · Percentuais sobre o total da categoria"
+          : "Nenhum voto registrado nesta categoria.");
+      grid.className = "ranking";
+      grid.replaceChildren();
+      let previous = 0,
+        place = 0;
+      c.items
+        .filter((p) => counts[p.id] > 0)
+        .sort(
+          (a, b) =>
+            counts[b.id] - counts[a.id] ||
+            a.nome.localeCompare(b.nome, "pt-BR"),
+        )
+        .forEach((p, i) => {
+          const n = counts[p.id],
+            share = n / total;
+          if (previous !== n) place = i + 1;
+          previous = n;
+          const row = document.createElement("article");
+          row.innerHTML =
+            "<strong>" +
+            place +
+            "º</strong>" +
+            photo(p) +
+            "<div><small>" +
+            esc(p.marca) +
+            "</small><b>" +
+            esc(p.nome) +
+            '</b><div class="meter"><div style="width:' +
+            share * 100 +
+            '%"></div></div></div><div class="score"><b>' +
+            share.toLocaleString("pt-BR", {
+              style: "percent",
+              maximumFractionDigits: 2,
+            }) +
+            "</b>" +
+            tally(n) +
+            "</div>";
+          grid.append(row);
+        });
+      scrollTo(0, 0);
+    }
+    addEventListener("hashchange", () => {
+      if (cats) syncVotes();
+    });
     function home(filter = false) {
+      exitRank();
+      $("rankingLink").href = "#ranking-1";
       if (!cats) return;
       only = filter;
       current = null;
@@ -957,6 +1100,7 @@
       window.lucide?.createIcons();
     }
     function openCat(j) {
+      $("rankingLink").href = "#ranking-" + (j + 1);
       current = j;
       scrollTo(0, 0);
       $("back").hidden = $("search").hidden = false;
@@ -968,24 +1112,17 @@
       search();
     }
     function search(keepOrder = false) {
-      let c = cats[current],
-        counts = votosPorCategoria[c.id] || {};
+      let c = cats[current];
       if (!keepOrder) {
         results = c.items.filter((p) =>
           norm(p.nome + " " + p.marca).includes(norm(q.value.trim())),
         );
-        results.sort(
-          (a, b) =>
-            (counts[b.id] || 0) - (counts[a.id] || 0) ||
-            a.nome.localeCompare(b.nome, "pt-BR"),
-        );
+        results.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
       }
       $("status").textContent =
         ((myEmail && !c.sexo_restrito) || podeVotarNaCategoria(c)
-          ? "Seus votos · " + selected(c).size + "  •  Total · "
+          ? "Seus votos · " + selected(c).size + " · "
           : "") +
-        tally(totalVotosPorCategoria[c.id] || 0) +
-        " · " +
         (results.length
           ? results.length + " resultado" + (results.length === 1 ? "" : "s")
           : "Nenhum perfume encontrado") +
@@ -1000,12 +1137,11 @@
     function next() {
       for (let p of results.slice(limit, limit + 24)) {
         let c = cats[current],
-          count = votosPorCategoria[c.id]?.[p.id] || 0,
           total = totalVotosPorCategoria[c.id] || 0;
         let blocked = myEmail && !podeVotarNaCategoria(c);
         let b = document.createElement("button"),
           chosen = selected(c).has(p.id);
-        b.disabled = !!blocked;
+        b.disabled = closed() || !!blocked;
         b.setAttribute("aria-pressed", String(chosen));
         b.className = "item" + (chosen ? " picked" : "");
         b.innerHTML =
@@ -1014,18 +1150,18 @@
           esc(p.marca) +
           "</small><b>" +
           esc(p.nome) +
-          "</b><small>" +
-          count +
-          " votos · " +
-          Math.round((100 * count) / (total || 1)) +
-          "%</small><span>" +
-          (blocked
-            ? "Somente leitura"
-            : !myEmail
-              ? "Entrar para votar"
-              : chosen
-                ? "✓ Votado · Retirar"
-                : "Votar") +
+          "</b><span>" +
+          (closed()
+            ? chosen
+              ? "✓ Votado"
+              : "Votação encerrada"
+            : blocked
+              ? "Somente leitura"
+              : !myEmail
+                ? "Entrar para votar"
+                : chosen
+                  ? "✓ Votado · Retirar"
+                  : "Votar") +
           "</span>";
         b.onclick = () => {
           if (!myEmail) {
@@ -1052,7 +1188,7 @@
           $("pic").hidden = !p.imagem_url;
           if (p.imagem_url) $("pic").src = p.imagem_url;
           $("yes").onclick = async () => {
-            if (!myEmail || !podeVotarNaCategoria(c)) return;
+            if (closed() || !myEmail || !podeVotarNaCategoria(c)) return;
             $("yes").disabled = true;
             $("confirmVote").querySelector("button").disabled = true;
             $("confirmVote").oncancel = (e) => e.preventDefault();
@@ -1114,7 +1250,8 @@
 
     function syncVotes() {
       if (!cats) return;
-      if (current == null) home(only);
+      if (rankIndex() != null) showRanking(rankIndex());
+      else if (current == null) home(only);
       else search();
     }
     $("emailInput").onkeydown = (e) => {

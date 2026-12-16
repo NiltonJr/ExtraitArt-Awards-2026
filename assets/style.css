@@ -684,3 +684,178 @@ html:not(.light) #theme .moon,
     padding-inline: 0 10px;
   }
 }
+.deadline,
+#clock,
+#rankingLink,
+#rankTabs {
+  display: flex;
+  align-items: center;
+}
+.deadline {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  margin-bottom: 12px;
+  border-block: 1px solid var(--line);
+  color: var(--gold);
+}
+.deadline strong {
+  display: block;
+  font: 600 30px Cormorant;
+}
+.deadline small {
+  display: block;
+  margin-top: 4px;
+}
+#clock {
+  gap: 8px;
+  font-size: 11px;
+  text-align: center;
+}
+#clock div {
+  background: rgb(220 163 58 / 8%);
+  border: 1px solid rgb(196 146 56 / 40%);
+  border-radius: 6px;
+  width: 70px;
+  padding: 7px 0;
+}
+#clock b {
+  display: block;
+  font-size: 23px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#rankingLink,
+#rankTabs a {
+  color: var(--gold);
+  text-decoration: none;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  gap: 10px;
+}
+#rankingLink,
+#rankTabs a[aria-current] {
+  background: var(--gold);
+  color: var(--bg, #111);
+}
+.light #rankingLink,
+.light #rankTabs a[aria-current] {
+  color: white;
+}
+#rankTabs {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 20px;
+}
+#rankTabs a:hover {
+  border-color: var(--gold);
+}
+#grid.ranking {
+  display: block;
+  max-width: 900px;
+  margin: auto;
+}
+.ranking article {
+  display: grid;
+  grid-template-columns: 55px 85px 1fr auto;
+  gap: 18px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ranking article:first-child {
+  border-top: 1px solid var(--line);
+}
+.ranking img,
+.ranking .empty {
+  width: 100%;
+  height: 90px;
+  object-fit: contain;
+}
+.ranking strong,
+.ranking b {
+  display: block;
+  font: 600 26px/1.1 Cormorant;
+  overflow-wrap: anywhere;
+}
+.ranking strong {
+  text-align: center;
+  font-size: 32px;
+}
+.ranking strong,
+.ranking small,
+.score b {
+  color: var(--gold);
+}
+.score {
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.score b {
+  font: 500 20px Inter;
+  margin-bottom: 5px;
+}
+.meter {
+  background: var(--line);
+  height: 4px;
+  margin-top: 12px;
+}
+.meter div {
+  height: 100%;
+  background: var(--gold);
+}
+.item span {
+  margin-top: auto;
+}
+@media (max-width: 850px) {
+  .deadline {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 5px;
+  }
+  .deadline strong {
+    font-size: 23px;
+  }
+  .deadline small {
+    font-size: 11px;
+  }
+  #clock {
+    grid-column: 1/-1;
+    grid-row: 2;
+    gap: 6px;
+  }
+  #clock div {
+    flex: 1;
+    width: auto;
+  }
+  #rankingLink,
+  #rankTabs a {
+    font-size: 13px;
+    padding: 10px;
+    gap: 5px;
+  }
+  #rankingLink svg {
+    width: 16px;
+  }
+  .ranking article {
+    grid-template-columns: 30px 48px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .ranking img,
+  .ranking .empty {
+    height: 68px;
+  }
+  .ranking b,
+  .ranking strong {
+    font-size: 20px;
+  }
+  .score b {
+    font-size: 15px;
+  }
+  .ranking small,
+  .score {
+    font-size: 11px;
+  }
+}
