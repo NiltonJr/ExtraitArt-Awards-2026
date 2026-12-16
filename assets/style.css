@@ -190,11 +190,6 @@ footer {
   height: 174px;
   filter: drop-shadow(0 7px 6px #0008);
 }
-.item span {
-  padding: 9px 0;
-  font-weight: 500;
-}
-.item.picked,
 .tile.picked .stage {
   outline: 1px solid var(--gold);
   outline-offset: -1px;
@@ -243,26 +238,6 @@ footer {
 #back {
   min-height: 44px;
 }
-dialog {
-  background: #191919;
-  text-align: center;
-  width: 390px;
-  border-color: #77674e;
-  padding: 24px;
-}
-#pic {
-  height: 215px;
-  max-width: 100%;
-  object-fit: contain;
-  margin: 22px auto;
-}
-#choice {
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-#yes {
-  border-radius: 3px;
-}
 @media (hover: hover) {
   .tile:hover .line svg {
     transform: translateX(3px);
@@ -286,8 +261,7 @@ dialog {
       transform: none;
     }
   }
-  .tile,
-  dialog[open] {
+  .tile {
     animation: appear 0.32s ease-out backwards;
   }
   .tile {
@@ -621,13 +595,11 @@ html:not(.light) #theme .moon,
 .light .picked .caption small {
   color: var(--gold);
 }
-.light .item.picked,
 .light .tile.picked .stage {
   outline-color: #b67c06;
   background: #fff7df;
 }
-.light .row:has(#search:not([hidden])),
-.light dialog {
+.light .row:has(#search:not([hidden])) {
   background: white;
   color: #171614;
 }
@@ -639,11 +611,9 @@ html:not(.light) #theme .moon,
   color: #655f55;
 }
 .light #emailInput,
-.light #search,
-.light dialog {
+.light #search {
   border-color: #948362;
 }
-.light #yes,
 .light #emailCheck,
 .light .sexoBtn,
 .light #toast {
@@ -806,9 +776,6 @@ html:not(.light) #theme .moon,
   height: 100%;
   background: var(--gold);
 }
-.item span {
-  margin-top: auto;
-}
 @media (max-width: 850px) {
   .deadline {
     display: grid;
@@ -900,4 +867,65 @@ html:not(.light) #theme .moon,
   header #mine {
     justify-self: end;
   }
+}
+
+/* A seta é o único alvo de voto, inclusive durante a rolagem no celular. */
+#grid.list .item {
+  --green: #51e2ac;
+  --wash: rgb(42 211 151 / 9%);
+  align-items: center;
+  padding-top: 59px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+}
+.light #grid.list .item {
+  --green: #006b4a;
+  --wash: rgb(0 148 95 / 8%);
+}
+#grid.list .item.picked {
+  border-color: var(--green);
+  background: linear-gradient(155deg, var(--wash), transparent 68%);
+}
+.upvote {
+  position: absolute;
+  z-index: 1;
+  inset: 9px auto auto 9px;
+  display: grid;
+  justify-items: center;
+  min-width: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 600 13px/22px Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.upvote svg {
+  width: 21px;
+  height: 21px;
+  margin: 5px;
+}
+.upvote span {
+  width: 100%;
+  padding: 0 6px;
+  border-top: 1px solid var(--line);
+}
+.upvote[aria-pressed="true"] {
+  background: var(--wash);
+  border-color: currentColor;
+  color: var(--green);
+}
+.upvote[aria-pressed="true"] span {
+  border-color: currentColor;
+}
+.upvote[aria-pressed="true"] svg {
+  stroke-width: 3;
+}
+.upvote[aria-busy="true"] { cursor: progress; }
+@media (hover: hover) {
+  .upvote:enabled:hover { border-color: currentColor; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .upvote svg { transition: transform .18s ease; }
+  .upvote:enabled:hover svg { transform: translateY(-2px); }
+  .upvote:active svg { transform: scale(.88); }
 }

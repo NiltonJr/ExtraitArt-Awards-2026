@@ -204,14 +204,6 @@
     .item b {
       font: 20px Georgia;
     }
-    .item span {
-      margin-top: auto;
-      padding-top: 10px;
-      color: var(--gold);
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
     .picked {
       background: #1b302e;
     }
@@ -248,30 +240,6 @@
       height: 5px;
       margin-top: 9px;
       accent-color: var(--gold);
-    }
-    dialog {
-      background: #141c1d;
-      color: white;
-      border: 1px solid #596665;
-      border-radius: 8px;
-      max-width: min(440px, 92%);
-      padding: 28px;
-    }
-    dialog::backdrop {
-      background: #000a;
-    }
-    dialog img {
-      height: 160px;
-      display: block;
-      margin: 10px auto;
-    }
-    dialog button {
-      padding: 12px;
-    }
-    #yes {
-      background: var(--gold);
-      color: #111;
-      border-radius: 5px;
     }
     #more {
       margin: 24px auto;
@@ -378,7 +346,6 @@
       opacity: 0.72;
       cursor: default;
     }
-    #choice,
     .caption {
       overflow-wrap: anywhere;
     }
@@ -425,7 +392,7 @@
       width: 45%;
     }
   </style>
-  <link rel="stylesheet" href="assets/style.css?v=7" />
+  <link rel="stylesheet" href="assets/style.css?v=8" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
@@ -529,16 +496,6 @@
     <section id="grid"></section>
     <button id="more" hidden>Ver mais</button>
   </main>
-  <dialog id="confirmVote" aria-labelledby="question">
-    <h2 id="question"></h2>
-    <img id="pic" referrerpolicy="no-referrer" alt="" />
-    <p id="choice"></p>
-    <p id="repeatVote" hidden></p>
-    <div class="line">
-      <button onclick="confirmVote.close()">Cancelar</button
-      ><button id="yes">Confirmar voto</button>
-    </div>
-  </dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/lucide.min.js"></script>
   <script>
@@ -735,6 +692,46 @@
 
     // ===== Carregamento de dados =====
 
+    const transparentBottles = new Set([
+      "25f659d8-1645-46cc-bee6-a54a5a99f31f", // Acqua di parma Blue Mediterraneo - Mirto di Panarea
+      "95e23823-0022-4afa-b381-42f1f5e66193", // Colonia Futura
+      "2f82af51-f697-4dc6-9a2f-deff81f55825", // Juanillo
+      "fe56b8a7-c197-4d32-8b6c-c0086c8d95ba", // Amunae
+      "422ac9e7-8795-41b6-a3f0-4f7813609714", // 212 VIP Men Party Fever
+      "5ccc5f1b-14a2-400d-9d4c-16baee30368c", // Dior Homme Cologne
+      "82e128a9-3207-4b56-8af0-722951b6f3e7", // The One Royal Night
+      "aa91a4f9-2c8f-41cd-b3b5-004a90221f5c", // The One for Men Eau de Parfum
+      "542d824b-d611-44e9-9f30-eef3201e7e88", // Imperium
+      "be420e48-b953-4403-a8bb-a1fe435898fc", // Guilty Elixir de Parfum pour Homme
+      "f492c803-967a-4092-9713-27d7f960f4fb", // Mystic Experience
+      "2434c90e-9449-40bc-a4b2-bf2a26d5ef89", // Cherry Ink
+      "ee7d15a7-a12a-4ef1-a11c-1454f53a5002", // Aqua Universalis Forte
+      "6dbe2514-248d-41d8-bb7a-de8ddd4df15b", // Springtime in a Park
+      "22603a4d-6c3a-490a-8f08-c559820d77fb", // Crumble Me Softly
+      "52cad928-9b7a-4bba-85fa-593705c3694c", // Happy Dust
+      "79c1a3c8-1420-4456-af6c-0270c295b385", // Limonata
+      "b394c94d-d75b-4ba0-a4f1-a8e34b0a26a9", // Narco Oasis
+      "1cac8310-07d9-4218-b480-11861f704ee1", // Ambra Calabria
+      "18381327-d842-495f-a311-4840ac4f6adc", // Caden
+      "2f17b9d8-e83a-4979-8006-bd9ffbbf21eb", // Nasaj
+      "7c5bc0ac-0245-4578-8589-5d029b737154", // Oud Aquilaria
+      "1482c6a9-befb-4a8b-af75-1c3727fcb48b", // Paramour
+      "8e3dbbeb-7f02-46cf-aeed-2c6cd606b3cb", // Wanderlust
+      "9c2baefb-87b4-4271-8d64-2d6e309050f5", // Ormonde Man
+      "e32f7fa9-1e29-481d-8ceb-cde082e95dab", // Prada L'Homme
+      "c90e211f-d1b4-44ce-b2e8-c367bf2fbd5d", // Sacred Bond
+      "ff356aaf-3ff9-42e6-960b-95b016be7d64", // Nizam
+      "7bd2d00d-2ef7-41c1-93c0-991b7c63d242", // 2022 Generation Homme
+      "48481223-ca29-45ad-9228-bac2db0e6599", // Crying of Evil
+      "183df56f-edeb-48d0-93e1-93d93ea5753f", // Venom Incarnat
+      "02e6e540-22cc-429e-a20e-9a0b6b96cc6f", // Magnetic Wood
+      "ad732f34-c08a-4bf6-91e6-b9a9a7de2538", // Bahar
+      "528b9ee1-2e80-4a33-b6d7-c6223213b4a9", // Mandarino di Amalfi Acqua
+      "0a2a7339-eb69-4e91-b1d2-80f9fa670516", // Valentino Uomo Born in Roma Ivory
+      "98381591-4e09-4a90-ad02-edd7bca33cb7", // Deified Tony Iommi Parfum
+      "d945f14a-fb09-4a40-aca4-208257f5d5eb", // Torino23
+      "f9552925-b6cf-4a02-ac77-5748ced9527f", // Musk Deer
+    ]);
     const storageBase =
       SUPABASE_URL + "/storage/v1/object/public/frascos-extraitart/";
     async function loadCatalog() {
@@ -763,12 +760,13 @@
       const categoryIds = new Map(categorias.map((c) => [c.ordem, c.id]));
       for (const [id, nome, marca, url, ordens] of data.itens) {
         const local = /^[a-f0-9-]+\.png$/.test(url);
+        const clear = transparentBottles.has(id);
         perfumesById[id] = {
           id,
           nome,
           marca,
-          imagem_url: local ? storageBase + url : url,
-          thumb: local ? "assets/webp-v5/" + url.slice(0, -4) + ".webp" : null,
+          imagem_url: clear ? "assets/frascos/" + id + "-clear.png" : local ? storageBase + url : url,
+          thumb: clear ? "assets/webp-v5/" + id + "-clear.webp" : local ? "assets/webp-v5/" + url.slice(0, -4) + ".webp" : null,
         };
         for (const order of ordens)
           (indicacoesPorCategoria[categoryIds.get(order)] ??= []).push(id);
@@ -894,7 +892,6 @@
         clearInterval(timer);
         $("clockTitle").textContent = "Votação encerrada";
         $("clock").hidden = true;
-        if ($("confirmVote").open) $("confirmVote").close();
         if (current != null) search(true);
         return;
       }
@@ -1127,6 +1124,7 @@
     function openCat(j) {
       $("rankNav").href = $("rankingLink").href = "#ranking-" + (j + 1);
       current = j;
+      loadCounts(cats[j]);
       scrollTo(0, 0);
       $("back").hidden = $("search").hidden = false;
       $("back").onclick = () => home(only);
@@ -1144,6 +1142,12 @@
         );
         results.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
       }
+      updateStatus(c);
+      grid.replaceChildren();
+      limit = 0;
+      next();
+    }
+    function updateStatus(c) {
       $("status").textContent =
         ((myEmail && !c.sexo_restrito) || podeVotarNaCategoria(c)
           ? "Seus votos · " + selected(c).size + " · "
@@ -1155,111 +1159,93 @@
           ? " · Votação exclusiva para " +
             (c.sexo_restrito === "F" ? "mulheres" : "homens")
           : "");
-      grid.replaceChildren();
-      limit = 0;
-      next();
+    }
+    const pendingVotes = new Set();
+    async function loadCounts(c) {
+      const request = (c.request ?? 0) + 1;
+      c.request = request;
+      const { data, error } = await sb.rpc("ranking_2026", { categoria: c.id });
+      if (request !== c.request || error) return;
+      c.counts = data;
+      if (cats[current] === c) refreshButtons(c);
+    }
+    function refreshButtons(c) {
+      for (const button of grid.querySelectorAll(".upvote")) {
+        const p = perfumesById[button.dataset.id];
+        const chosen = selected(c).has(p.id);
+        const busy = pendingVotes.has(c.id + ":" + p.id);
+        const blocked = myEmail && !podeVotarNaCategoria(c);
+        const label = closed() ? "Votação encerrada"
+          : blocked ? "Somente leitura"
+          : !myEmail ? "Entrar para votar"
+          : chosen ? "Retirar voto" : "Votar";
+        const count = c.counts ? c.counts[p.id] ?? 0 : null;
+        button.disabled = closed() || !!blocked;
+        button.setAttribute("aria-disabled", String(button.disabled || busy));
+        button.setAttribute("aria-busy", String(busy));
+        button.setAttribute("aria-pressed", String(chosen));
+        button.title = label;
+        button.setAttribute("aria-label", label + " · " + p.nome + " · " + p.marca +
+          (count === null ? "" : " · " + tally(count)));
+        button.querySelector("span").textContent = busy ? "…" : count ?? "–";
+        button.closest(".item").classList.toggle("picked", chosen);
+      }
+    }
+    async function toggleVote(c, p) {
+      if (!myEmail) {
+        $("emailInput").focus();
+        toast("Informe seu e-mail para votar");
+        return;
+      }
+      const key = c.id + ":" + p.id;
+      if (closed() || !podeVotarNaCategoria(c) || pendingVotes.has(key)) return;
+      const email = myEmail;
+      const chosen = selected(c).has(p.id);
+      pendingVotes.add(key);
+      refreshButtons(c);
+      try {
+        const { error } = await sb.from("votos").upsert(
+          {
+            categoria_id: c.id,
+            perfume_id: p.id,
+            email,
+            ativo: !chosen,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "categoria_id,perfume_id,email" },
+        );
+        if (error) throw error;
+        if (c.counts)
+          c.counts[p.id] = Math.max(0, (c.counts[p.id] ?? 0) + (chosen ? -1 : 1));
+        loadCounts(c);
+        if (email !== myEmail) return;
+        if (chosen) selected(c).delete(p.id);
+        else selected(c).add(p.id);
+        if (cats[current] === c) updateStatus(c);
+        else syncVotes();
+      } catch (e) {
+        toast(e.code === "PT429" ? e.message : "Erro ao votar. " + describeFetchError(e));
+      } finally {
+        pendingVotes.delete(key);
+        if (cats[current] === c) refreshButtons(c);
+      }
     }
     function next() {
-      for (let p of results.slice(limit, limit + 24)) {
-        const c = cats[current];
-        let blocked = myEmail && !podeVotarNaCategoria(c);
-        let b = document.createElement("button"),
-          chosen = selected(c).has(p.id);
-        b.disabled = closed() || !!blocked;
-        b.setAttribute("aria-pressed", String(chosen));
-        b.className = "item" + (chosen ? " picked" : "");
-        b.innerHTML =
-          photo(p) +
-          "<small>" +
-          esc(p.marca) +
-          "</small><b>" +
-          esc(p.nome) +
-          "</b><span>" +
-          (closed()
-            ? chosen
-              ? "✓ Votado"
-              : "Votação encerrada"
-            : blocked
-              ? "Somente leitura"
-              : !myEmail
-                ? "Entrar para votar"
-                : chosen
-                  ? "✓ Votado · Retirar"
-                  : "Votar") +
-          "</span>";
-        b.onclick = () => {
-          if (!myEmail) {
-            $("emailInput").focus();
-            toast("Informe seu e-mail para votar");
-            return;
-          }
-          $("question").textContent = chosen
-            ? "Retirar voto?"
-            : "Confirmar voto?";
-          $("yes").textContent = chosen ? "Retirar voto" : "Confirmar voto";
-          $("choice").textContent = p.marca + " · " + p.nome;
-          const other = current === 0 ? 1 : current === 1 ? 0 : null;
-          const repeated =
-            !chosen && other !== null && selected(cats[other]).has(p.id);
-          $("repeatVote").hidden = !repeated;
-          $("repeatVote").textContent = repeated
-            ? "Você já escolheu esse perfume em " +
-              titles[other] +
-              ". Confirmar também em " +
-              titles[current] +
-              "?"
-            : "";
-          $("pic").hidden = !p.imagem_url;
-          if (p.imagem_url) $("pic").src = p.imagem_url;
-          $("yes").onclick = async () => {
-            if (closed() || !myEmail || !podeVotarNaCategoria(c)) return;
-            $("yes").disabled = true;
-            $("confirmVote").querySelector("button").disabled = true;
-            $("confirmVote").oncancel = (e) => e.preventDefault();
-            try {
-              const { error } = await sb.from("votos").upsert(
-                {
-                  categoria_id: c.id,
-                  perfume_id: p.id,
-                  email: myEmail,
-                  ativo: !chosen,
-                  updated_at: new Date().toISOString(),
-                },
-                { onConflict: "categoria_id,perfume_id,email" },
-              );
-              if (error) throw error;
-              const keep = limit;
-              const top = b.getBoundingClientRect().top;
-              if (chosen) selected(c).delete(p.id);
-              else selected(c).add(p.id);
-              $("confirmVote").close();
-              search(true);
-              const idx = results.indexOf(p);
-              while (limit < Math.max(keep, idx + 1) && limit < results.length)
-                next();
-              const target = grid.children[idx];
-              if (target) {
-                target.focus({ preventScroll: true });
-                scrollBy(0, target.getBoundingClientRect().top - top);
-              }
-              toast(chosen ? "Voto retirado" : "Voto registrado");
-            } catch (e) {
-              $("confirmVote").close();
-              toast(
-                e.code === "PT429"
-                  ? e.message
-                  : "Erro ao votar. " + describeFetchError(e),
-              );
-            } finally {
-              $("yes").disabled = false;
-              $("confirmVote").querySelector("button").disabled = false;
-              $("confirmVote").oncancel = null;
-            }
-          };
-          $("confirmVote").showModal();
-        };
-        grid.append(b);
+      const c = cats[current];
+      for (const p of results.slice(limit, limit + 24)) {
+        const card = document.createElement("article");
+        card.className = "item";
+        card.innerHTML =
+          '<button type="button" class="upvote">' +
+          '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3M4 11l8-8 8 8"/></svg>' +
+          '<span></span></button>' + photo(p) +
+          "<small>" + esc(p.marca) + "</small><b>" + esc(p.nome) + "</b>";
+        const button = card.querySelector("button");
+        button.dataset.id = p.id;
+        button.onclick = () => toggleVote(c, p);
+        grid.append(card);
       }
+      refreshButtons(c);
       limit += 24;
       $("more").hidden = results.length <= limit;
     }
