@@ -662,3 +662,25 @@ html:not(.light) #theme .moon,
     background: #fff8e8;
   }
 }
+
+.tile.picked {
+  --vote-bg: rgb(233 171 37 / 16%);
+  background-color: var(--vote-bg);
+}
+.light .tile.picked {
+  --vote-bg: rgb(233 171 37 / 22%);
+}
+.tile.picked .stage::before {
+  box-shadow: inset 0 0 0 100vmax var(--vote-bg);
+}
+.tile.picked .caption {
+  padding-inline: 14px;
+}
+@media (max-width: 640px) {
+  .tile.picked {
+    background-clip: content-box;
+  }
+  .tile.picked .caption {
+    padding-inline: 0 10px;
+  }
+}
