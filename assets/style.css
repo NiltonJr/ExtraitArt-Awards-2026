@@ -148,7 +148,10 @@ progress::-webkit-progress-value {
   object-position: 50% 87%;
   filter: drop-shadow(0 6px 5px #0009);
 }
-.stage img:nth-of-type(2) {
+/* O primeiro colocado fica no centro, entre o segundo e o terceiro. */
+.stage img:nth-of-type(3) { order: 2; }
+.stage img:first-of-type {
+  order: 1;
   height: 100%;
   width: 39%;
   z-index: 2;

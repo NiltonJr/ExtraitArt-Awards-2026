@@ -392,7 +392,7 @@
       width: 45%;
     }
   </style>
-  <link rel="stylesheet" href="assets/style.css?v=9" />
+  <link rel="stylesheet" href="assets/style.css?v=10" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
@@ -812,14 +812,6 @@
         "Designer",
         "Masculino por elas",
         "Feminino por eles",
-      ],
-      sets = [
-        [6, 0, 3],
-        [4, 8, 0],
-        [1, 5, 10],
-        [7, 6, 9],
-        [17, 13, 1],
-        [16, 23, 12],
       ];
     let cats,
       only = false,
@@ -989,11 +981,7 @@
         place = 0;
       c.items
         .filter((p) => counts[p.id] > 0)
-        .sort(
-          (a, b) =>
-            counts[b.id] - counts[a.id] ||
-            a.nome.localeCompare(b.nome, "pt-BR"),
-        )
+        .sort(byVotes(counts))
         .forEach((p, i) => {
           const n = counts[p.id],
             share = n / total;
@@ -1026,6 +1014,25 @@
     addEventListener("hashchange", () => {
       if (cats) syncVotes();
     });
+    const byVotes = (counts = {}) => (a, b) =>
+      (counts[b.id] ?? 0) - (counts[a.id] ?? 0) ||
+      a.nome.localeCompare(b.nome, "pt-BR") ||
+      a.id.localeCompare(b.id);
+
+    function showLeaders(c, stage) {
+      const leaders = c.items
+        .filter((p) => c.counts?.[p.id] > 0)
+        .sort(byVotes(c.counts))
+        .slice(0, 3);
+      const label = leaders.length
+        ? "Mais votados: " + leaders.map((p) => p.nome).join(", ")
+        : c.counts ? "Ainda sem votos" : "Carregando…";
+      stage.setAttribute("role", "img");
+      stage.setAttribute("aria-label", label);
+      stage.innerHTML = '<span class="num">0' + (cats.indexOf(c) + 1) + "</span>" +
+        (leaders.length ? leaders.map(photo).join("") : '<small>' + label + '</small>');
+    }
+
     function home(filter = false) {
       exitRank();
       $("rankNav").href = $("rankingLink").href = "#ranking-1";
@@ -1096,27 +1103,16 @@
         }
         if (only && !v) return;
         let b = document.createElement("button");
-        b.className = v ? "tile picked" + (v > 1 ? " multiple" : "") : "tile";
+        b.className = "tile";
         b.style.setProperty("--i", j);
-        let photos = c.items.filter((p) => p.imagem_url);
         b.innerHTML =
-          '<div class="stage"><span class="num">0' +
-          (j + 1) +
-          "</span>" +
-          (v
-            ? picks.slice(0, 3).map(photo).join("")
-            : sets[j].map((i) => photo(photos[i % photos.length])).join("")) +
-          '</div><div class="caption"><div class="line"><h2>' +
+          '<div class="stage"></div><div class="caption"><div class="line"><h2>' +
           titles[j] +
-          '</h2><i data-lucide="' +
-          (v ? "check" : "arrow-right") +
-          '"></i></div><small>' +
-          (v
-            ? v === 1
-              ? "Seu voto · " + esc(picks[0].nome)
-              : "Você escolheu " + v + " · " + c.items.length + " indicados"
-            : c.items.length + " indicados") +
-          "</small></div>";
+          '</h2><i data-lucide="arrow-right"></i></div><small>' +
+          c.items.length + " indicados</small></div>";
+        const stage = b.querySelector(".stage");
+        showLeaders(c, stage);
+        loadCounts(c, stage);
         b.onclick = () => openCat(j);
         grid.append(b);
       });
@@ -1161,7 +1157,7 @@
         results = c.items.filter((p) =>
           norm(p.nome + " " + p.marca).includes(norm(q.value.trim())),
         );
-        results.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+        results.sort(byVotes(c.counts));
       }
       updateStatus(c);
       grid.replaceChildren();
@@ -1182,13 +1178,35 @@
           : "");
     }
     const pendingVotes = new Set();
-    async function loadCounts(c) {
+    function reorderList(c) {
+      const visible = results.slice(0, limit);
+      results.sort(byVotes(c.counts));
+      if (visible.some((p, i) => results[i] !== p)) {
+        const focused = document.activeElement.dataset.id;
+        const size = limit;
+        grid.replaceChildren();
+        limit = 0;
+        next(size);
+        if (focused)
+          grid.querySelector('.upvote[data-id="' + CSS.escape(focused) + '"]')
+            ?.focus({ preventScroll: true });
+      } else refreshButtons(c);
+    }
+    async function loadCounts(c, stage) {
       const request = (c.request ?? 0) + 1;
       c.request = request;
       const { data, error } = await sb.rpc("ranking_2026", { categoria: c.id });
-      if (request !== c.request || error) return;
+      if (request !== c.request) return;
+      if (error) {
+        if (stage && !c.counts) {
+          stage.textContent = "Ranking indisponível";
+          stage.setAttribute("aria-label", stage.textContent);
+        }
+        return;
+      }
       c.counts = data;
-      if (cats[current] === c) refreshButtons(c);
+      if (stage?.isConnected) showLeaders(c, stage);
+      if (cats[current] === c) reorderList(c);
     }
     function refreshButtons(c) {
       for (const button of grid.querySelectorAll(".upvote")) {
@@ -1242,8 +1260,10 @@
         if (email !== myEmail) return;
         if (chosen) selected(c).delete(p.id);
         else selected(c).add(p.id);
-        if (cats[current] === c) updateStatus(c);
-        else syncVotes();
+        if (cats[current] === c) {
+          updateStatus(c);
+          reorderList(c);
+        } else syncVotes();
       } catch (e) {
         toast(e.code === "PT429" ? e.message : "Erro ao votar. " + describeFetchError(e));
       } finally {
@@ -1251,9 +1271,9 @@
         if (cats[current] === c) refreshButtons(c);
       }
     }
-    function next() {
+    function next(size = 24) {
       const c = cats[current];
-      for (const p of results.slice(limit, limit + 24)) {
+      for (const p of results.slice(limit, limit + size)) {
         const card = document.createElement("article");
         card.className = "item";
         card.innerHTML =
@@ -1267,7 +1287,7 @@
         grid.append(card);
       }
       refreshButtons(c);
-      limit += 24;
+      limit += size;
       $("more").hidden = results.length <= limit;
     }
     q.oninput = () => {
@@ -1277,7 +1297,7 @@
         $("status").scrollIntoView({ block: "start" });
       }
     };
-    $("more").onclick = next;
+    $("more").onclick = () => next();
 
     function syncVotes() {
       if (!cats) return;
