@@ -425,7 +425,7 @@
       width: 45%;
     }
   </style>
-  <link rel="stylesheet" href="assets/style.css?v=6" />
+  <link rel="stylesheet" href="assets/style.css?v=7" />
   <nav>
     <header>
       <button class="brand" onclick="home()">
@@ -437,6 +437,7 @@
           <i data-lucide="sun" class="sun" aria-hidden="true"></i>
           <i data-lucide="moon" class="moon" aria-hidden="true"></i>
         </button>
+        <a id="rankNav" href="#ranking-1"><i data-lucide="trophy"></i>Ranking</a>
         <button
           id="mine"
           title="Meus votos"
@@ -921,6 +922,7 @@
         history.replaceState(null, "", location.pathname + location.search);
       $("rankTabs").hidden = true;
       $("rankingLink").hidden = false;
+      $("rankNav").removeAttribute("aria-current");
     }
     function showRanking(j) {
       const c = cats[j],
@@ -929,6 +931,8 @@
       only = false;
       current = null;
       $("mine").classList.remove("active");
+      $("rankNav").setAttribute("aria-current", "page");
+      $("rankNav").href = $("rankingLink").href = "#ranking-" + (j + 1);
       $("heading").textContent = "Ranking";
       $("back").hidden = false;
       $("back").onclick = () => home();
@@ -1002,7 +1006,7 @@
     });
     function home(filter = false) {
       exitRank();
-      $("rankingLink").href = "#ranking-1";
+      $("rankNav").href = $("rankingLink").href = "#ranking-1";
       if (!cats) return;
       only = filter;
       current = null;
@@ -1100,7 +1104,7 @@
       window.lucide?.createIcons();
     }
     function openCat(j) {
-      $("rankingLink").href = "#ranking-" + (j + 1);
+      $("rankNav").href = $("rankingLink").href = "#ranking-" + (j + 1);
       current = j;
       scrollTo(0, 0);
       $("back").hidden = $("search").hidden = false;

@@ -859,3 +859,45 @@ html:not(.light) #theme .moon,
     font-size: 11px;
   }
 }
+
+#rankNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+  text-decoration: none;
+  min-height: 44px;
+}
+#rankNav:is(:hover, [aria-current]) {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+#rankNav svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 540px) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    height: auto;
+    padding-top: 10px;
+    gap: 6px;
+  }
+  header .actions {
+    display: contents;
+  }
+  #rankNav, header #mine {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 50%;
+    justify-content: center;
+    flex-direction: row;
+    gap: 7px;
+    font-size: 14px;
+    border-top: 1px solid var(--line);
+  }
+  header #mine {
+    justify-self: end;
+  }
+}
