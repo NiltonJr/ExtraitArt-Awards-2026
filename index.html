@@ -827,6 +827,20 @@
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;");
+    document.addEventListener("error", (event) => {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement) ||
+          !img.src.startsWith("https://fimgs.net/mdimg/perfume-thumbs/")) return;
+      if (img.id === "pic") {
+        img.hidden = true;
+        return;
+      }
+      const placeholder = document.createElement("div");
+      placeholder.className = "empty";
+      placeholder.textContent = "Sem foto";
+      img.replaceWith(placeholder);
+    }, true);
+
     function photo(p) {
       return p?.imagem_url
         ? '<img loading="lazy" alt="" src="' + escapeAttr(p.imagem_url) + '">'
