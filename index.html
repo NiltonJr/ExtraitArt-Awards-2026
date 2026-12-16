@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-version="5.0">
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
@@ -437,7 +437,9 @@
           <i data-lucide="sun" class="sun" aria-hidden="true"></i>
           <i data-lucide="moon" class="moon" aria-hidden="true"></i>
         </button>
-        <a id="rankNav" href="#ranking-1"><i data-lucide="trophy"></i>Ranking</a>
+        <a id="rankNav" href="#ranking-1"
+          ><i data-lucide="trophy"></i>Ranking</a
+        >
         <button
           id="mine"
           title="Meus votos"
@@ -558,8 +560,7 @@
     let categorias = []; // [{id, nome, ordem, sexo_restrito}]
     let perfumesById = {}; // id -> {id,nome,marca,imagem_url}
     let indicacoesPorCategoria = {}; // categoria_id -> [perfume_id,...]
-    let votosPorCategoria = {}; // categoria_id -> { perfume_id: count }
-    let totalVotosPorCategoria = {}; // categoria_id -> total votos
+    let rankingRequest = 0;
     let meusVotos = {}; // categoria_id -> Set de perfumes
     function toast(msg) {
       const t = $("toast");
@@ -622,10 +623,7 @@
       syncVotes();
     }
 
-    // O Supabase/PostgREST limita a 1000 linhas por requisição por padrão.
-    // indicacoes tem 3076 linhas, então sem paginação as últimas categorias
-    // cadastradas (Nicho, Designer, Mulheres/Homens escolhem) ficavam sem nenhum
-    // concorrente carregado. fetchAllRows busca em páginas de 1000 até acabar.
+    // A API limita a leitura dos votos pessoais a mil registros por página.
     async function fetchAllRows(table, columns, email) {
       const PAGE_SIZE = 1000;
       let all = [];
@@ -737,51 +735,44 @@
 
     // ===== Carregamento de dados =====
 
-    async function loadCategorias() {
-      const { data, error } = await sb
-        .from("categorias")
-        .select("*")
-        .order("ordem", { ascending: true });
-      if (error) throw error;
-      categorias = data || [];
-    }
-
-    async function loadPerfumes() {
-      const { data, error } = await fetchAllRows(
-        "perfumes",
-        "id,nome,marca,imagem_url",
-      );
-      if (error) throw error;
-      perfumesById = {};
-      (data || []).forEach((p) => (perfumesById[p.id] = p));
-    }
-
-    async function loadIndicacoes() {
-      const { data, error } = await fetchAllRows(
-        "indicacoes",
-        "categoria_id,perfume_id",
-      );
-      if (error) throw error;
-      indicacoesPorCategoria = {};
-      (data || []).forEach((row) => {
-        (indicacoesPorCategoria[row.categoria_id] ||= []).push(row.perfume_id);
-      });
-    }
-
-    async function loadVotos() {
-      const { data, error } = await fetchAllRows(
-        "votos",
-        "categoria_id,perfume_id",
-      );
-      if (error) throw error;
-      votosPorCategoria = {};
-      totalVotosPorCategoria = {};
-      (data || []).forEach((v) => {
-        const m = (votosPorCategoria[v.categoria_id] ||= {});
-        m[v.perfume_id] = (m[v.perfume_id] || 0) + 1;
-        totalVotosPorCategoria[v.categoria_id] =
-          (totalVotosPorCategoria[v.categoria_id] || 0) + 1;
-      });
+    const storageBase =
+      SUPABASE_URL + "/storage/v1/object/public/frascos-extraitart/";
+    async function loadCatalog() {
+      const key = "extraitart:catalogo:2026:v5";
+      let data;
+      try {
+        const cached = JSON.parse(localStorage.getItem(key));
+        if (
+          cached &&
+          Date.now() >= cached.at &&
+          Date.now() - cached.at < 900000 &&
+          Array.isArray(cached.data.itens) &&
+          cached.data.categorias.length === 6
+        )
+          data = cached.data;
+      } catch {}
+      if (!data) {
+        const result = await sb.rpc("catalogo_2026");
+        if (result.error) throw result.error;
+        data = result.data;
+        try {
+          localStorage.setItem(key, JSON.stringify({ at: Date.now(), data }));
+        } catch {}
+      }
+      categorias = data.categorias;
+      const categoryIds = new Map(categorias.map((c) => [c.ordem, c.id]));
+      for (const [id, nome, marca, url, ordens] of data.itens) {
+        const local = /^[a-f0-9-]+\.png$/.test(url);
+        perfumesById[id] = {
+          id,
+          nome,
+          marca,
+          imagem_url: local ? storageBase + url : url,
+          thumb: local ? "assets/webp-v5/" + url.slice(0, -4) + ".webp" : null,
+        };
+        for (const order of ordens)
+          (indicacoesPorCategoria[categoryIds.get(order)] ??= []).push(id);
+      }
     }
 
     async function loadMeusVotos() {
@@ -849,6 +840,12 @@
       (event) => {
         const img = event.target;
         if (!(img instanceof HTMLImageElement)) return;
+        if (img.dataset.original) {
+          const original = img.dataset.original;
+          delete img.dataset.original;
+          img.src = original;
+          return;
+        }
         const match = img.src.match(
           /^https:\/\/fimgs\.net\/mdimg\/(perfume-thumbs|perfume)\/375x500\.(\d+)\.(png|jpg)$/,
         );
@@ -876,11 +873,17 @@
     );
 
     function photo(p) {
-      return p?.imagem_url
-        ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' +
-            escapeAttr(p.imagem_url) +
-            '">'
-        : '<div class="empty">Sem foto</div>';
+      if (!p?.imagem_url) return '<div class="empty">Sem foto</div>';
+      const fallback = p.thumb
+        ? ' data-original="' + escapeAttr(p.imagem_url) + '"'
+        : "";
+      return (
+        '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""' +
+        fallback +
+        ' src="' +
+        escapeAttr(p.thumb || p.imagem_url) +
+        '">'
+      );
     }
     const deadline = Date.parse("2026-12-31T23:59:00-03:00");
     const closed = () => Date.now() >= deadline;
@@ -924,10 +927,9 @@
       $("rankingLink").hidden = false;
       $("rankNav").removeAttribute("aria-current");
     }
-    function showRanking(j) {
+    async function showRanking(j) {
       const c = cats[j],
-        counts = votosPorCategoria[c.id] || {},
-        total = totalVotosPorCategoria[c.id] || 0;
+        request = ++rankingRequest;
       only = false;
       current = null;
       $("mine").classList.remove("active");
@@ -954,6 +956,25 @@
             "</a>",
         )
         .join("");
+      grid.replaceChildren();
+      $("status").textContent = "Carregando ranking…";
+      let counts;
+      try {
+        const result = await sb.rpc("ranking_2026", { categoria: c.id });
+        if (result.error) throw result.error;
+        counts = result.data;
+      } catch {
+        if (request === rankingRequest && rankIndex() === j) {
+          $("status").textContent = "Não foi possível carregar o ranking.";
+          const retry = document.createElement("button");
+          retry.textContent = "Tentar novamente";
+          retry.onclick = () => showRanking(j);
+          grid.append(retry);
+        }
+        return;
+      }
+      if (request !== rankingRequest || rankIndex() !== j) return;
+      const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
       $("status").textContent =
         titles[j] +
         " · " +
@@ -1140,8 +1161,7 @@
     }
     function next() {
       for (let p of results.slice(limit, limit + 24)) {
-        let c = cats[current],
-          total = totalVotosPorCategoria[c.id] || 0;
+        const c = cats[current];
         let blocked = myEmail && !podeVotarNaCategoria(c);
         let b = document.createElement("button"),
           chosen = selected(c).has(p.id);
@@ -1213,10 +1233,6 @@
               if (chosen) selected(c).delete(p.id);
               else selected(c).add(p.id);
               $("confirmVote").close();
-              const counts = (votosPorCategoria[c.id] ??= {});
-              const delta = chosen ? -1 : 1;
-              counts[p.id] = Math.max(0, (counts[p.id] || 0) + delta);
-              totalVotosPorCategoria[c.id] = Math.max(0, total + delta);
               search(true);
               const idx = results.indexOf(p);
               while (limit < Math.max(keep, idx + 1) && limit < results.length)
@@ -1229,7 +1245,11 @@
               toast(chosen ? "Voto retirado" : "Voto registrado");
             } catch (e) {
               $("confirmVote").close();
-              toast("Erro ao votar. " + describeFetchError(e));
+              toast(
+                e.code === "PT429"
+                  ? e.message
+                  : "Erro ao votar. " + describeFetchError(e),
+              );
             } finally {
               $("yes").disabled = false;
               $("confirmVote").querySelector("button").disabled = false;
@@ -1267,12 +1287,7 @@
     };
     async function init() {
       renderIdent();
-      await Promise.all([
-        loadCategorias(),
-        loadPerfumes(),
-        loadIndicacoes(),
-        loadVotos(),
-      ]);
+      await loadCatalog();
       if (myEmail) {
         const { pessoa, error } = await buscarPessoa(myEmail);
         if (error) throw error;

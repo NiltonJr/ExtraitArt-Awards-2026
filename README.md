@@ -35,3 +35,11 @@ vencedor por categoria), inspirado nos Awards do Fragrantica. Site estático
 
 ## Rodar localmente
 Basta abrir o `index.html` num navegador, ou `python3 -m http.server` na pasta.
+
+## Versão 5.0
+
+O catálogo público usa a função catalogo_2026 e fica no navegador por 15 minutos. O ranking consulta ranking_2026 ao abrir cada categoria. Apenas votos ativos entram no total. A página carrega os votos pessoais com filtro de e-mail.
+
+Os PNGs do Storage continuam disponíveis na confirmação. A listagem usa WebP de até 320 px em assets/webp-v5, com o mesmo nome-base do PNG. O navegador tenta o original se faltar a miniatura. Para substituir uma imagem em cache anual, use um nome novo ou altere o diretório versionado e o cabeçalho em vercel.json.
+
+A função limitar_votos_2026 recusa gravações simultâneas e novas alterações quando o e-mail já tem 60 registros de voto atualizados no último minuto. O endereço informado não é autenticado. O limite não impede abuso com e-mails diferentes.
