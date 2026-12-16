@@ -140,22 +140,27 @@ progress::-webkit-progress-value {
     0 0 0 6px #2221,
     0 0 0 7px #e4be7812;
 }
-.stage img,
-.stage img:nth-child(2) {
-  width: 33%;
-  height: 82%;
+/* A ordem do catálogo segue o ranking da esquerda para a direita. */
+.tile .stage img {
+  align-self: flex-end;
   object-fit: contain;
-  object-position: 50% 87%;
+  object-position: center bottom;
   filter: drop-shadow(0 6px 5px #0009);
 }
-/* O primeiro colocado fica no centro, entre o segundo e o terceiro. */
-.stage img:nth-of-type(3) { order: 2; }
-.stage img:first-of-type {
-  order: 1;
+.tile .stage img:first-of-type {
+  width: 42%;
   height: 100%;
-  width: 39%;
-  z-index: 2;
-  margin: 0 -4%;
+}
+.tile .stage img:nth-of-type(2) {
+  width: 33%;
+  height: 78%;
+}
+.tile .stage img:nth-of-type(3) {
+  width: 25%;
+  height: 57%;
+}
+.tile .stage img:only-of-type {
+  width: 75%;
 }
 .num {
   top: 12px;

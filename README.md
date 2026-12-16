@@ -10,7 +10,7 @@ vencedor por categoria), inspirado nos Awards do Fragrantica. Site estático
   `pessoas`, então não dá pra mudar via API).
 - O painel principal mostra um card por categoria (ex.: Melhor Perfume
   Masculino, Feminino, Nicho, Designer, e as duas categorias cruzadas —
-  "Mulheres escolhem" / "Homens escolhem"). Cada card destaca até três perfumes com votos no ranking geral da categoria, com o líder no centro.
+  "Mulheres escolhem" / "Homens escolhem"). Cada card destaca até três perfumes com votos no ranking geral da categoria, em tamanho decrescente, com o líder à esquerda.
 - Ao clicar num card, abre a lista de concorrentes daquela categoria
   (com busca por nome/marca), ordenada por votos ativos em ordem decrescente, com desempate por nome. Cada e-mail pode votar em vários perfumes por categoria, uma vez por perfume. É possível retirar e reativar cada voto separadamente.
 - Categorias com sexo_restrito ("Mulheres escolhem..." / "Homens
