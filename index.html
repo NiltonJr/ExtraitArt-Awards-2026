@@ -512,7 +512,7 @@
   </main>
   <dialog id="confirmVote" aria-labelledby="question">
     <h2 id="question"></h2>
-    <img id="pic" alt="" />
+    <img id="pic" referrerpolicy="no-referrer" alt="" />
     <p id="choice"></p>
     <p id="repeatVote" hidden></p>
     <div class="line">
@@ -829,8 +829,21 @@
           .replaceAll(">", "&gt;");
     document.addEventListener("error", (event) => {
       const img = event.target;
-      if (!(img instanceof HTMLImageElement) ||
-          !img.src.startsWith("https://fimgs.net/mdimg/perfume-thumbs/")) return;
+      if (!(img instanceof HTMLImageElement)) return;
+      const match = img.src.match(
+        /^https:\/\/fimgs\.net\/mdimg\/(perfume-thumbs|perfume)\/375x500\.(\d+)\.(png|jpg)$/,
+      );
+      if (!match) return;
+      const [, folder, id, format] = match;
+      const base = "https://fimgs.net/mdimg/perfume/375x500." + id;
+      if (folder === "perfume-thumbs") {
+        img.src = base + ".png";
+        return;
+      }
+      if (format === "png") {
+        img.src = base + ".jpg";
+        return;
+      }
       if (img.id === "pic") {
         img.hidden = true;
         return;
@@ -843,7 +856,7 @@
 
     function photo(p) {
       return p?.imagem_url
-        ? '<img loading="lazy" alt="" src="' + escapeAttr(p.imagem_url) + '">'
+        ? '<img loading="lazy" referrerpolicy="no-referrer" alt="" src="' + escapeAttr(p.imagem_url) + '">'
         : '<div class="empty">Sem foto</div>';
     }
     function home(filter = false) {
